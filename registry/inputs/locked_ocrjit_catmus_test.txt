@@ -1,0 +1,23 @@
+# Shelfmarks in stanford-oval/OCR-JIT data/catmus/test.jsonl (commit 3d206a5). Locked: never rescored, never a test book.
+Angers, Archives départementales de Maine-et-Loire - H(039) 2 n° 176-177
+Cambridge, Corpus Christi College, MS 29
+Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 39.34
+Ghent, UL, HS.0011
+Liege, Archives de l'État, T51.13
+Montpellier, Bibliothèque universitaire Historique de Médecine, H318
+Oxford, Bodleian Library, MS. Rawl. B. 499
+Paris, Archives nationales, LL 108B
+Paris, BIU Santé, Médecine, 5119
+Paris, Bibliothèque inter-universitaire de la Sorbonne, 193
+Paris, BnF, NAL 730
+Paris, BnF, Smith-Lesouëf 16
+Paris, BnF, Smith-Lesouëf 35
+Paris, BnF, lat. 10996
+Paris, BnF, lat. 130
+Paris, BnF, lat. 14137
+Paris, BnF, lat. 14650
+Paris, BnF, lat. 17903
+Paris, BnF, lat. 7499
+Paris, BnF, lat. 8001
+Saint-Omer, BM 764
+Semur-en-Auxois, Bibliothèque municipale, Ms. 1

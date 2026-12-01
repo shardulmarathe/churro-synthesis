@@ -1,0 +1,25 @@
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+adapter_model*
+adapter_urls.json
+env.sh
+__pycache__/
+.venv/
+venv/
+.nbconvert-venv/
+.modal.toml
+modal.toml
+.DS_Store
+
+# Restart: downloaded datasets and generated pages never go in git
+data/raw/
+synth/out/

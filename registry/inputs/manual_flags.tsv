@@ -1,0 +1,2 @@
+# shelfmark	hard_exclude_reason	evidence
+Toronto, Thomas Fisher Rare Book Library, MSS 01237	mixed_italian	CATMuS rows tagged Latin but include Italian lines, e.g. "Reputa se cossa de gran ualore." (train/...MSS_01237...parquet row 4); PR #2 (1936027) also dropped it as "flagged Italian"
