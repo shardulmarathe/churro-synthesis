@@ -37,3 +37,14 @@ Primary metric: micro trimmed letter CER (`eval/`). Lower is better.
 - Fine-tuning on real lines helps line reading a lot (vs base). Adding synthetic pages cost about 2 points of
   line CER here, and it preserved page-level layout behaviour that real-line-only training destroyed.
 - It does NOT support claims about unseen handwriting in general (2 books), about significance, or about reading order.
+
+## Known flaws in the run1 synthetic training pages (found after the run, by the fix branch `fixes-1`)
+These were in the `synth` arm's 40 pages and may partly explain its line-CER deficit. They are not corrected
+in run1, which stays as it was run.
+- 5 of 40 pages have a running head or page number box intersecting a text block (`b7_10000_two_col`,
+  `b7_19000_one_col`, `b7_20000_one_col`, `b7_23000_glossed`, `b7_6001_one_col`). The page-quality gate did
+  not check region overlap.
+- About 29 margin-note lines on 11 pages come from St. Gallen 18/863, whose crops can copy black CATMuS
+  polygon fill as ink (9% / 2% of lines): small black specks. Labels are exact.
+- Possible missing abbreviation marks: `extract()`'s neighbour-fragment rule can remove a mark that touches
+  the crop edge (one tilde seen on St. Gallen 863). The rate on the run1 pages is not yet measured.
