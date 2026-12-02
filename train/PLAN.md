@@ -115,3 +115,13 @@ B = 10000, seed 20261201. Comparisons: `synth` vs `real`, `synthonly` vs `real`,
   being synthetic. Equal-size matching is not attempted: the arms differ in examples, text and updates, and each
   arm's counts are reported.
 - One seed per arm.
+
+### run2 Amendment A (2026-12-02, ~01:40, BEFORE any run2 test score was computed or looked at)
+- Every arm's test generation crashed at item 840 of 1,890: the processor refuses images with a side under
+  28 px, and one CATMuS test line is 101×22 px (BnF lat. 13388 #86, a page-number "8" crop; the only such
+  image in any test or dev set). Fix: pad such images to 28 px with the crop's own median colour (paper only),
+  identically for every arm. The item stays in the test.
+- The finished part of each arm is kept. `--resume` reloads the arm's dev-chosen adapter from the Volume and
+  generates only the missing test items. Batch boundaries are unchanged (840 = 368 + 8 + 29×16).
+- Seen before this amendment: the dev CERs per epoch (that is their purpose) and the crash messages. No test
+  prediction was scored.

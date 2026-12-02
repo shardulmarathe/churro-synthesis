@@ -55,13 +55,15 @@ vol = modal.Volume.from_name("churro-synthesis-runs", create_if_missing=True)
 # GOTCHA: 5 h, not 3 h: a run2 arm trains 3 epochs, generates ~963 dev lines per epoch and ~1,900
 # test items. Estimated about 2-2.5 h for real+synth; a timeout loses only unfinished work (Volume saves).
 @app.function(image=image, gpu=GPU, timeout=5 * 60 * 60, volumes={"/runs": vol})
-def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None):
+def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None, resume=False):
     """Train (unless name == 'base') then generate on eval rows; return predictions and timings.
 
     train_rows / eval_rows / dev_rows: lists of dicts with 'id', 'jpg' (bytes), 'target' (train only),
     'max_new' (eval/dev), and 'ref' (dev only). With dev_rows, every epoch's adapter is scored on dev
     (micro trimmed letter CER, eval/metrics.py) and the lowest-CER epoch is reloaded before the test.
     Writes adapters, dev predictions, info.json and test preds.jsonl to /runs/<tag>/<name>/ as it goes.
+    resume=True skips training: it reloads the arm's chosen adapter (info.json chosen_epoch) from the
+    Volume and generates only the eval rows not already in preds.jsonl, appending to it.
     """
     import math
     import random
@@ -72,12 +74,28 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None)
     t0 = time.time()
     proc = AutoProcessor.from_pretrained(MODEL, min_pixels=256 * 28 * 28, max_pixels=3072 * 28 * 28)
     model = AutoModelForImageTextToText.from_pretrained(MODEL, torch_dtype=torch.bfloat16, attn_implementation="sdpa").cuda()
-    info = {"arm": name, "gpu": torch.cuda.get_device_name(0), "load_s": round(time.time() - t0, 1), "seed": seed}
+    gpu_now = torch.cuda.get_device_name(0)   # stamped on every prediction (a resumed arm may be a new container)
+    info = {"arm": name, "gpu": gpu_now, "load_s": round(time.time() - t0, 1), "seed": seed}
 
     def msgs():
         return [{"role": "system", "content": [{"type": "text", "text": SYSTEM}]}, {"role": "user", "content": [{"type": "image"}]}]
 
-    def generate(rows, out_path):
+    def load_img(jpg):
+        """Decode one eval image; pad it to >= 28 px per side with its own median colour if smaller."""
+        img = Image.open(io.BytesIO(jpg)).convert("RGB")
+        # GOTCHA: churro's processor raises "height:101 and width:22 must be larger than factor:28" on any
+        # side under 28 px, which killed every run2 arm's test at item 840 (CATMuS lat. 13388 #86, a
+        # page-number "8" crop, the only such test image). Padding adds paper only, never ink, and is
+        # the same for every arm (PLAN.md run2 Amendment A).
+        if img.width < 28 or img.height < 28:
+            import numpy as np
+            c = tuple(int(v) for v in np.median(np.asarray(img).reshape(-1, 3), axis=0))
+            canvas = Image.new("RGB", (max(img.width, 28), max(img.height, 28)), c)
+            canvas.paste(img, ((canvas.width - img.width) // 2, (canvas.height - img.height) // 2))
+            img = canvas
+        return img
+
+    def generate(rows, out_path, append=False):
         """Batched greedy generation over rows; streams each prediction to out_path on the Volume."""
         # GOTCHA: line items are generated 16 at a time (left padding). One at a time took ~20 s per line on
         # an A100 (base output often runs to the 400-token cap, smoke test 2026-12-01). Pages stay batch 1.
@@ -93,9 +111,9 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None)
                     batches.append(cur); cur = []
         if cur:
             batches.append(cur)
-        out, pf = [], open(out_path, "w")
+        out, pf = [], open(out_path, "a" if append else "w")
         for b in batches:
-            imgs = [Image.open(io.BytesIO(r["jpg"])).convert("RGB") for r in b]
+            imgs = [load_img(r["jpg"]) for r in b]
             inp = proc(text=[prompt] * len(b), images=imgs, return_tensors="pt", padding=True).to("cuda")
             with torch.no_grad():
                 gen = model.generate(**inp, max_new_tokens=max(r["max_new"] for r in b), do_sample=False, repetition_penalty=1.05)
@@ -104,7 +122,7 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None)
                 new = g[n_in:]
                 n_tok = int((new != proc.tokenizer.pad_token_id).sum())
                 out.append({"id": r["id"], "pred": proc.decode(new, skip_special_tokens=True), "native_xml": True,
-                            "gpu": info["gpu"], "finish": "length" if n_tok >= r["max_new"] else "stop"})
+                            "gpu": gpu_now, "finish": "length" if n_tok >= r["max_new"] else "stop"})
                 pf.write(json.dumps(out[-1], ensure_ascii=False) + "\n")
             pf.flush(); vol.commit()
         pf.close()
@@ -123,7 +141,16 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None)
 
     import os
     os.makedirs(f"/runs/{tag}/{name}", exist_ok=True)
-    if name != "base":
+    done = set()
+    if resume:
+        info = {**json.load(open(f"/runs/{tag}/{name}/info.json")), "resume_gpu": info["gpu"]}
+        done = {json.loads(l)["id"] for l in open(f"/runs/{tag}/{name}/preds.jsonl") if l.strip()}
+        info["resumed_after"] = len(done)
+        if name != "base":
+            from peft import PeftModel
+            sub = f"adapter_ep{info['chosen_epoch']}" if "chosen_epoch" in info else "adapter"
+            model = PeftModel.from_pretrained(model, f"/runs/{tag}/{name}/{sub}").merge_and_unload()
+    if name != "base" and not resume:
         from peft import LoraConfig, get_peft_model, set_peft_model_state_dict
         from safetensors.torch import load_file
         model.gradient_checkpointing_enable()
@@ -193,8 +220,8 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None)
     model.eval()
     open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps(info))
     t2 = time.time()
-    preds = generate(eval_rows, f"/runs/{tag}/{name}/preds.jsonl")
-    info["eval_s"] = round(time.time() - t2, 1)
+    preds = generate([r for r in eval_rows if r["id"] not in done], f"/runs/{tag}/{name}/preds.jsonl", append=bool(done))
+    info["eval_s" if not resume else "resume_eval_s"] = round(time.time() - t2, 1)
     open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps(info))
     vol.commit()
     return {"info": info, "preds": preds}
@@ -258,6 +285,7 @@ def main():
     ap.add_argument("--dev", action="store_true", help="score each epoch on data/raw/catmus_eval/dev; test the best")
     ap.add_argument("--detach", action="store_true")
     ap.add_argument("--fetch", action="store_true", help="only download a tag's results from the Volume")
+    ap.add_argument("--resume", action="store_true", help="finish an arm's test from its saved adapter; no training")
     ap.add_argument("--smoke", action="store_true", help="8 train rows + 4 eval rows: catch setup errors cheaply")
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT / "train"))
@@ -282,7 +310,8 @@ def main():
           f"{ {k: len(sets[k]) for k in arms} }; eval {len(ev)}; dev {len(dev) if dev else 0}; epochs {a.epochs}", flush=True)
     t = time.time()
     with app.run(detach=a.detach):
-        calls = {k: arm.spawn(k, sets[k], ev, 0, a.tag, a.epochs if k != "base" else 1, dev if k != "base" else None)
+        calls = {k: arm.spawn(k, [] if a.resume else sets[k], ev, 0, a.tag, a.epochs if k != "base" else 1,
+                              None if (a.resume or k == "base") else dev, a.resume)
                  for k in arms}
         for k, c in calls.items():
             try:
