@@ -187,6 +187,7 @@ def extract(img):
         return None
     padg = cv2.dilate(pad.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
     dropped = np.zeros_like(core)
+    dropped_boxes = []   # (y0, y1, x0, x1, area) of each neighbour-fragment removal, for lost_marks below
     for i, sl in enumerate(ndi.find_objects(lab), 1):
         comp = lab[sl] == i
         y0, y1 = sl[0].start, sl[0].stop
@@ -195,6 +196,7 @@ def extract(img):
         if touches and (cy < 0.22 * h or cy > 0.78 * h):
             core[sl][comp] = False
             dropped[sl][comp] = True
+            dropped_boxes.append((y0, y1, sl[1].start, sl[1].stop, int(comp.sum()), y0 == 0 or y1 == h))
         elif comp.sum() < 6:
             core[sl][comp] = False  # specks: dust, not writing
     if dropped.any():
@@ -218,6 +220,23 @@ def extract(img):
     while b < h - 1 and on[b + 1]:
         b += 1
     xh = b + 1 - t
+    # Marks the neighbour-fragment rule may have taken from THIS line (fixes-1, lead decision 3):
+    # a removed component that is mark-sized, sits over or under this line's own kept letters, and
+    # lies within 1.5 x-heights above the x-band or 1.0 below it. Abbreviation strokes and tildes
+    # touch the tight DivaHisDB polygon top and were removed as "neighbour fragments" (Sang. 863
+    # 'quondã' lost its tilde). prepare() rejects such lines; the label is never trusted to match.
+    kept_cols = core.any(0)
+    lost_marks = []
+    for y0, y1, x0, x1, area, at_row in dropped_boxes:
+        pad_x = int(round(0.5 * xh))
+        over_letters = kept_cols[max(0, x0 - pad_x):x1 + pad_x].any()
+        near = (t - y1) <= 1.5 * xh and (y0 - (b + 1)) <= 1.0 * xh
+        # not writing: specks and thin strips along the crop's outer row (polygon-edge shadow and
+        # the tips of the next line's strokes), the same floor extra_writing() uses
+        tiny = area < 0.05 * xh * xh or (y1 - y0) < 0.2 * xh
+        edge_strip = (y0 == 0 or y1 == h) and (y1 - y0) < 0.35 * xh
+        if area <= 1.5 * xh * xh and over_letters and near and not tiny and not edge_strip:
+            lost_marks.append((y0, y1, x0, x1, area, at_row))
     # transfer zone: ink plus ~0.6 x-height around it (where the measured shadow lives), feathered
     r = max(6, int(round(0.6 * xh)))
     zone = cv2.dilate(core.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
@@ -283,7 +302,8 @@ def extract(img):
         if t - 0.8 * xh <= y_ + h_ / 2 <= b + 0.5 * xh:
             big.append(i)
     return {"ratio": ratio, "w": w, "core": core, "xh": xh, "band": (t, b + 1),
-            "lost_faint": len(big), "lost_faint_px": int(sum(st[i, cv2.CC_STAT_AREA] for i in big))}
+            "lost_faint": len(big), "lost_faint_px": int(sum(st[i, cv2.CC_STAT_AREA] for i in big)),
+            "lost_marks": len(lost_marks), "lost_mark_boxes": lost_marks}
 
 
 def extra_writing(core, band, xh):
@@ -1228,6 +1248,23 @@ def finish_page(img, rec, seed):
     rec["leaf_offset"] = [dx, dy]
     rec["size"] = [img.shape[1], img.shape[0]]
     return img, rec
+
+
+def region_overlaps(regions):
+    """Return the (id, id) pairs of a page record's regions whose boxes intersect (area > 0).
+
+    The single definition of "regions overlap": tests/test_page_labels.py asserts it is empty and
+    make_pages.qa_failures() rejects a page when it is not, so the gate and the test cannot
+    disagree. Overlapping regions make the reading order and region labels ambiguous.
+    """
+    rs = list(regions.items())
+    out = []
+    for i, (a, ra) in enumerate(rs):
+        for b, rb in rs[i + 1:]:
+            A, B = ra["box"], rb["box"]
+            if max(0, min(A[2], B[2]) - max(A[0], B[0])) * max(0, min(A[3], B[3]) - max(A[1], B[1])) > 0:
+                out.append((a, b))
+    return out
 
 
 def save_page(img, rec, outdir, name):

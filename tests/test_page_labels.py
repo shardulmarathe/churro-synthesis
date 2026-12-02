@@ -89,13 +89,10 @@ def check(layout, seed):
         by_idx = {l["reading_index"]: l for l in rec["lines"]}
         for lk in rec["links"]:
             assert lk["from"] in rec["regions"] and by_idx[lk["to_reading_index"]]["role"] == "main", f"bad link {lk}"
-        # region boxes of different roles must not overlap (gloss over text = unreadable page)
-        rs = list(rec["regions"].items())
-        for i, (a, ra) in enumerate(rs):
-            for b, rb in rs[i + 1:]:
-                A, B = ra["box"], rb["box"]
-                inter = max(0, min(A[2], B[2]) - max(A[0], B[0])) * max(0, min(A[3], B[3]) - max(A[1], B[1]))
-                assert inter == 0, f"regions {a} and {b} overlap"
+        # no two region boxes may overlap (gloss over text = unreadable page). Same function as the
+        # QA gate in make_pages.qa_failures(), so the two cannot disagree.
+        bad = PG.region_overlaps(rec["regions"])
+        assert not bad, f"regions {bad[0][0]} and {bad[0][1]} overlap"
     # PAGE XML must validate against the pinned 2019 schema (xmllint ships with macOS and most Linux)
     xml = ROOT / "synth" / "out" / "_test_page.xml"
     xml.parent.mkdir(parents=True, exist_ok=True)
