@@ -403,9 +403,13 @@ def compare_models(
 
     boot = cluster_bootstrap(d_a, d_b, n_vec, clusters, B=B, seed=seed, return_diffs=return_diffs)
     return {
+        # GOTCHA: names go AFTER **boot. boot carries "B" = the number of bootstrap replicates, which
+        # overwrote the model name and printed "synth vs 10000" (found on run1, 2026-12-01; the same
+        # ordering is in PR #2's canonical_eval). The replicate count stays available as "bootstrap_B".
+        **boot,
+        "bootstrap_B": boot["B"],
         "A": name_a,
         "B": name_b,
         "metric": metric,
         "hardware_parity": parity,
-        **boot,
     }

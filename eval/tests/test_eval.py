@@ -441,3 +441,15 @@ class TestCliEndToEnd(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestReportNames(unittest.TestCase):
+    """The comparison report must keep the model names; the bootstrap count lives in bootstrap_B."""
+
+    def test_compare_models_keeps_model_names(self):
+        """A and B are the model names, not the replicate count (run1 printed 'synth vs 10000')."""
+        from eval.bootstrap import compare_models
+        recs = lambda d: [{"id": f"i{k}", "ref": "x", "book": f"b{k % 2}", "gpu": "G", "trim_letter_d": d, "trim_letter_n": 10}
+                          for k in range(4)]
+        out = compare_models(recs(1), recs(2), name_a="synth", name_b="real", B=50, seed=1)
+        self.assertEqual((out["A"], out["B"], out["bootstrap_B"]), ("synth", "real", 50))

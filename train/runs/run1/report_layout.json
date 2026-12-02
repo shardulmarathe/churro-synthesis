@@ -1,0 +1,208 @@
+{
+ "pages": {
+  "page/BMG_MS_371/176": {
+   "book": "Grenoble, Bibliothèque municipale, Ms. 371 Rés.",
+   "gt_lines": 385,
+   "gt_margin_lines": 192,
+   "base": {
+    "lines": 127,
+    "marginal_notes": 10,
+    "max_repeat": 3,
+    "finish": "length"
+   },
+   "real": {
+    "lines": 47,
+    "marginal_notes": 0,
+    "max_repeat": 1,
+    "finish": "length"
+   },
+   "synth": {
+    "lines": 252,
+    "marginal_notes": 0,
+    "max_repeat": 7,
+    "finish": "length"
+   }
+  },
+  "page/BNF_268/1": {
+   "book": "Paris, BnF, lat. 268",
+   "gt_lines": 262,
+   "gt_margin_lines": 139,
+   "base": {
+    "lines": 165,
+    "marginal_notes": 1,
+    "max_repeat": 157,
+    "finish": "length"
+   },
+   "real": {
+    "lines": 0,
+    "marginal_notes": 0,
+    "max_repeat": 0,
+    "finish": "length"
+   },
+   "synth": {
+    "lines": 3,
+    "marginal_notes": 0,
+    "max_repeat": 1,
+    "finish": "stop"
+   }
+  },
+  "page/BNF_Latin_7900a/261": {
+   "book": "Paris, BnF, lat. 7900A",
+   "gt_lines": 152,
+   "gt_margin_lines": 62,
+   "base": {
+    "lines": 62,
+    "marginal_notes": 0,
+    "max_repeat": 1,
+    "finish": "length"
+   },
+   "real": {
+    "lines": 120,
+    "marginal_notes": 0,
+    "max_repeat": 4,
+    "finish": "length"
+   },
+   "synth": {
+    "lines": 78,
+    "marginal_notes": 0,
+    "max_repeat": 6,
+    "finish": "length"
+   }
+  },
+  "page/Cambridge_Trinity_College_153_B_5_6/1": {
+   "book": "Cambridge, Trinity College, 153 (B.5.6)",
+   "gt_lines": 171,
+   "gt_margin_lines": 35,
+   "base": {
+    "lines": 242,
+    "marginal_notes": 69,
+    "max_repeat": 64,
+    "finish": "length"
+   },
+   "real": {
+    "lines": 12,
+    "marginal_notes": 0,
+    "max_repeat": 5,
+    "finish": "length"
+   },
+   "synth": {
+    "lines": 230,
+    "marginal_notes": 74,
+    "max_repeat": 72,
+    "finish": "length"
+   }
+  },
+  "page/Strasbourg_BNU_Ms_044/MS2strasbnu044-f001": {
+   "book": "Strasbourg, BNU, Ms. 0.044",
+   "gt_lines": 155,
+   "gt_margin_lines": 68,
+   "base": {
+    "lines": 227,
+    "marginal_notes": 0,
+    "max_repeat": 201,
+    "finish": "length"
+   },
+   "real": {
+    "lines": 219,
+    "marginal_notes": 0,
+    "max_repeat": 52,
+    "finish": "length"
+   },
+   "synth": {
+    "lines": 231,
+    "marginal_notes": 0,
+    "max_repeat": 6,
+    "finish": "length"
+   }
+  },
+  "page/VadSlg Ms.312/010": {
+   "book": "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312",
+   "gt_lines": 101,
+   "gt_margin_lines": 40,
+   "base": {
+    "lines": 69,
+    "marginal_notes": 25,
+    "max_repeat": 1,
+    "finish": "stop"
+   },
+   "real": {
+    "lines": 33,
+    "marginal_notes": 0,
+    "max_repeat": 1,
+    "finish": "stop"
+   },
+   "synth": {
+    "lines": 103,
+    "marginal_notes": 20,
+    "max_repeat": 2,
+    "finish": "stop"
+   }
+  },
+  "page/bnf_ms_lat_11560/14": {
+   "book": "Paris, BnF, lat. 11560",
+   "gt_lines": 117,
+   "gt_margin_lines": 0,
+   "base": {
+    "lines": 141,
+    "marginal_notes": 0,
+    "max_repeat": 2,
+    "finish": "stop"
+   },
+   "real": {
+    "lines": 116,
+    "marginal_notes": 0,
+    "max_repeat": 2,
+    "finish": "stop"
+   },
+   "synth": {
+    "lines": 381,
+    "marginal_notes": 0,
+    "max_repeat": 8,
+    "finish": "length"
+   }
+  },
+  "page/bodleian_library_ms_laud_lat_53/1": {
+   "book": "Oxford, Bodleian Library, Ms. Laud. Lat. 53",
+   "gt_lines": 212,
+   "gt_margin_lines": 116,
+   "base": {
+    "lines": 105,
+    "marginal_notes": 0,
+    "max_repeat": 95,
+    "finish": "length"
+   },
+   "real": {
+    "lines": 9,
+    "marginal_notes": 0,
+    "max_repeat": 1,
+    "finish": "length"
+   },
+   "synth": {
+    "lines": 64,
+    "marginal_notes": 3,
+    "max_repeat": 2,
+    "finish": "length"
+   }
+  }
+ },
+ "summary": {
+  "base": {
+   "pages_hit_length": 6,
+   "pages_with_margin_and_any_MarginalNote": 4,
+   "pages_with_margin": 7,
+   "pages_with_a_line_repeated_10plus": 4
+  },
+  "real": {
+   "pages_hit_length": 6,
+   "pages_with_margin_and_any_MarginalNote": 0,
+   "pages_with_margin": 7,
+   "pages_with_a_line_repeated_10plus": 1
+  },
+  "synth": {
+   "pages_hit_length": 6,
+   "pages_with_margin_and_any_MarginalNote": 3,
+   "pages_with_margin": 7,
+   "pages_with_a_line_repeated_10plus": 1
+  }
+ }
+}
