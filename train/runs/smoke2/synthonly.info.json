@@ -1,0 +1,1 @@
+{"arm": "synthonly", "gpu": "NVIDIA A100-SXM4-80GB", "load_s": 64.6, "seed": 0, "train_examples": 8, "epochs": 2, "updates": 4, "train_s": 102.3, "loss_every_100": [], "dev": [{"epoch": 1, "dev_trim_letter_cer": 0.10588}, {"epoch": 2, "dev_trim_letter_cer": 0.09412}], "chosen_epoch": 2, "eval_s": 191.5}

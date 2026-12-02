@@ -1,0 +1,1 @@
+{"arm": "synth", "gpu": "NVIDIA A100-SXM4-40GB", "load_s": 44.9, "seed": 0, "train_examples": 8, "updates": 2, "train_s": 16.1, "loss_every_100": [], "eval_s": 217.5}
