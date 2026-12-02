@@ -75,14 +75,43 @@ Found by the GPU smoke test (4 eval items, predictions inspected, nothing scored
   clipped fragments of neighbouring lines, as tight ALTO crops do. The test is NOT filtered. Editing
   real ground truth after looking at it is not allowed.
 
-## run2 (2026-12-01, ~21:20, written BEFORE run2 results)
-**Why:** run1's synthetic pages had known generator flaws, listed in `docs/results/run1_summary.md`:
-region overlaps, polygon-fill specks, and dropped abbreviation marks. Those are fixed on `restart`
-(merge 15cae61), plus interlinear lines are now kept out of text columns.
-- **`synth2`:** the same 1,159 real lines + 40 NEW synthetic pages from the fixed generator
-  (`synth/out/batch2`, seeds 21–24, 10 pages each, 8 main hands).
-- **`real` rerun:** identical data, recipe, seed and GPU SKU to run1's `real`. Its difference from run1's `real`
-  estimates run-to-run noise (GPU nondeterminism), which run1 could not measure.
-- **`base`:** not rerun (no training, greedy decoding); run1's base stands.
-- Same test (368 lines / 2 books + 8 layout pages), metric and reporting rules as run1, including the 2-book
-  bootstrap caveat. The primary read is `synth2` vs both `real` runs, judged against the real-vs-real gap.
+## run2 (2026-12-01, ~23:45, written BEFORE any run2 result; replaces the 21:20 run2 draft, which never ran)
+**Why:** run1 could not answer its question. The test had 2 books, each arm was trained once, the
+synthetic pages had known flaws (fixed in merge 15cae61 + c922e52), and there was no synthetic-only arm.
+
+**Arms** (all on A100-80GB, see the GPU GOTCHA in `train/train_eval_modal.py`; seed 0; same LoRA recipe):
+| Arm | Training data |
+|---|---|
+| `base` | none; rerun on 80GB so every comparison has the same GPU SKU |
+| `real` | the same 1,159 real lines as run1 (`train/sets/real_lines.jsonl`, unchanged) |
+| `synthonly` | synthetic pages only: `train/sets/synth_pages_run2.jsonl` = `synth/out/batch2` (seeds 21-24, laptop) + `synth/out/batch3` (seeds 31-110, Modal CPU, same code and pinned libraries; one-page check matched the laptop: same labels and ids, mean pixel difference 4.5e-06) |
+| `synth` | real lines + the same synthetic pages |
+
+**Epochs (chosen on dev, never on test):** 3 epochs, cosine schedule over all 3. The adapter is scored after
+each epoch on the CATMuS **dev** lines (10 dev books of `split/split.json`, 963 lines) with micro trimmed letter
+CER. The lowest-dev-CER epoch (ties go to the earlier one) is the one evaluated on the test. Base is not trained.
+
+**Test (all real, all arms):**
+1. TranscriboQuest 2025 lines (368, 2 books) and its 8 layout pages, unchanged from run1.
+2. NEW: the CATMuS test split, 16 books, 1,514 lines (`data/build_catmus_eval.py`: the frozen split's
+   `eval_lines`, InterlinearLine removed by the same rule as Amendment 1; nothing else filtered). No model has
+   been scored on these lines before this plan was written. None is a locked OCR-JIT book.
+
+**Primary metric:** micro trimmed letter CER pooled over all 18 test books' lines (1,882), whole-book bootstrap
+B = 10000, seed 20261201. Comparisons: `synth` vs `real`, `synthonly` vs `real`, `synthonly` vs `base`,
+`real` vs `base`. Holm step-down over these four.
+
+**Reported alongside (descriptive, not extra tests):**
+- per test set: TranscriboQuest; CATMuS projects NOT in CHURRO-DS's source list (DEEDS, HTRogène: 618 lines);
+  CATMuS projects that overlap CHURRO-DS (HTRomance, CREMMA: 896 lines), where base may have seen pages;
+- per-epoch dev CER for every arm; run2 `real` vs run1 `real` on TranscriboQuest as a run-to-run noise
+  estimate (different GPU SKU, so labelled as an upper bound on noise);
+- 8 layout pages: outputs that hit the token limit, repeated-line loops, MarginalNote present on margin pages,
+  lines read vs true count.
+
+**What this can and cannot claim:**
+- `synthonly` uses ink from 8 scribes and never sees a single-line crop; `real` uses 67 books' line crops. A
+  `synthonly` loss on lines can come from too few scribes and the page/line format gap, not only from the pages
+  being synthetic. Equal-size matching is not attempted: the arms differ in examples, text and updates, and each
+  arm's counts are reported.
+- One seed per arm.

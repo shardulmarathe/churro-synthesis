@@ -10,7 +10,9 @@ Training is the OVAL kit's train_lora.py recipe:
 - AdamW lr 2e-4, cosine schedule, 5% warmup, grad accumulation 4, clip 1.0;
 - loss on assistant tokens only;
 - the kit's photometric/scale augmentation;
-- ONE pass, seed 0.
+- seed 0, ONE pass by default (run1). run2 (train/PLAN.md) passes epochs=3: the cosine schedule
+  then spans all 3 epochs, the adapter is saved after each, each epoch is scored on the CATMuS dev
+  lines with eval/ (in the container), and the best dev epoch is the one evaluated on the test.
 Evaluation uses churro's native system prompt, greedy decoding, repetition_penalty 1.05, on
 the 442 real line crops (max 400 new tokens) and the 9 real pages (max 5000). The LoRA is
 merged for speed. It returns raw predictions; scoring happens locally with eval/ (CPU).
@@ -33,10 +35,16 @@ import modal
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "stanford-oval/churro-3B"
 SYSTEM = "Transcribe the entirety of this historical document to XML format."
-GPU = "A100-40GB"
+# GOTCHA: run1 ran on "A100-40GB". In the run2 smoke test (2026-12-01) Modal silently placed one of two
+# "A100-40GB" containers on an A100-SXM4-80GB, which breaks the scorer's same-SKU rule. Requesting
+# 80GB directly leaves no larger A100 to be moved to, so run2 pins it and reruns base on 80GB too. Each arm's
+# info.json records the actual GPU; check it before comparing arms.
+GPU = "A100-80GB"
 
 image = (modal.Image.debian_slim(python_version="3.11")
-         .pip_install("torch==2.5.1", "transformers==4.51.3", "accelerate==1.6.0", "peft==0.15.2", "pillow"))
+         .pip_install("torch==2.5.1", "transformers==4.51.3", "accelerate==1.6.0", "peft==0.15.2", "pillow", "numpy<2.3")
+         # eval/ is the locked scorer (numpy + stdlib only); used here ONLY to pick the dev epoch.
+         .add_local_dir(ROOT / "eval", "/root/eval", ignore=["**/__pycache__/**", "tests/**", "fixtures/**"]))
 app = modal.App("churro-synthesis-arms")
 # GOTCHA: results are written to this Volume AS THEY ARE PRODUCED (adapter after training, predictions
 # every 25 items), not returned only at the end. The first line baseline (2026-12-01) hit its timeout
@@ -44,11 +52,16 @@ app = modal.App("churro-synthesis-arms")
 vol = modal.Volume.from_name("churro-synthesis-runs", create_if_missing=True)
 
 
-@app.function(image=image, gpu=GPU, timeout=3 * 60 * 60, volumes={"/runs": vol})
-def arm(name, train_rows, eval_rows, seed=0, tag="run"):
+# GOTCHA: 5 h, not 3 h: a run2 arm trains 3 epochs, generates ~963 dev lines per epoch and ~1,900
+# test items. Estimated about 2-2.5 h for real+synth; a timeout loses only unfinished work (Volume saves).
+@app.function(image=image, gpu=GPU, timeout=5 * 60 * 60, volumes={"/runs": vol})
+def arm(name, train_rows, eval_rows, seed=0, tag="run", epochs=1, dev_rows=None):
     """Train (unless name == 'base') then generate on eval rows; return predictions and timings.
 
-    train_rows / eval_rows: lists of dicts with 'id', 'jpg' (bytes), 'target' (train only), 'max_new' (eval).
+    train_rows / eval_rows / dev_rows: lists of dicts with 'id', 'jpg' (bytes), 'target' (train only),
+    'max_new' (eval/dev), and 'ref' (dev only). With dev_rows, every epoch's adapter is scored on dev
+    (micro trimmed letter CER, eval/metrics.py) and the lowest-CER epoch is reloaded before the test.
+    Writes adapters, dev predictions, info.json and test preds.jsonl to /runs/<tag>/<name>/ as it goes.
     """
     import math
     import random
@@ -64,8 +77,55 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run"):
     def msgs():
         return [{"role": "system", "content": [{"type": "text", "text": SYSTEM}]}, {"role": "user", "content": [{"type": "image"}]}]
 
+    def generate(rows, out_path):
+        """Batched greedy generation over rows; streams each prediction to out_path on the Volume."""
+        # GOTCHA: line items are generated 16 at a time (left padding). One at a time took ~20 s per line on
+        # an A100 (base output often runs to the 400-token cap, smoke test 2026-12-01). Pages stay batch 1.
+        proc.tokenizer.padding_side = "left"
+        prompt = proc.apply_chat_template(msgs(), add_generation_prompt=True)
+        batches, cur = [], []
+        for r in rows:
+            if r["max_new"] > 1000:
+                batches.append([r])
+            else:
+                cur.append(r)
+                if len(cur) == 16:
+                    batches.append(cur); cur = []
+        if cur:
+            batches.append(cur)
+        out, pf = [], open(out_path, "w")
+        for b in batches:
+            imgs = [Image.open(io.BytesIO(r["jpg"])).convert("RGB") for r in b]
+            inp = proc(text=[prompt] * len(b), images=imgs, return_tensors="pt", padding=True).to("cuda")
+            with torch.no_grad():
+                gen = model.generate(**inp, max_new_tokens=max(r["max_new"] for r in b), do_sample=False, repetition_penalty=1.05)
+            n_in = inp["input_ids"].shape[1]
+            for r, g in zip(b, gen):
+                new = g[n_in:]
+                n_tok = int((new != proc.tokenizer.pad_token_id).sum())
+                out.append({"id": r["id"], "pred": proc.decode(new, skip_special_tokens=True), "native_xml": True,
+                            "gpu": info["gpu"], "finish": "length" if n_tok >= r["max_new"] else "stop"})
+                pf.write(json.dumps(out[-1], ensure_ascii=False) + "\n")
+            pf.flush(); vol.commit()
+        pf.close()
+        return out
+
+    def dev_cer(preds):
+        """Micro trimmed letter CER of dev predictions, with the same scorer as eval/cli.py."""
+        sys.path.insert(0, "/root")
+        from eval.metrics import score_prediction
+        ref = {r["id"]: r["ref"] for r in dev_rows}
+        d = n = 0
+        for p in preds:
+            m = score_prediction(p["pred"], ref[p["id"]], is_native_xml=True)
+            d += m["trim_letter_d"]; n += m["trim_letter_n"]
+        return d / max(n, 1)
+
+    import os
+    os.makedirs(f"/runs/{tag}/{name}", exist_ok=True)
     if name != "base":
-        from peft import LoraConfig, get_peft_model
+        from peft import LoraConfig, get_peft_model, set_peft_model_state_dict
+        from safetensors.torch import load_file
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
         model = get_peft_model(model, LoraConfig(
@@ -91,70 +151,57 @@ def arm(name, train_rows, eval_rows, seed=0, tag="run"):
 
         accum = 4
         opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-4, weight_decay=0.0)
-        steps = math.ceil(len(train_rows) / accum)
+        per_epoch = math.ceil(len(train_rows) / accum)
+        steps = per_epoch * epochs
         sched = get_cosine_schedule_with_warmup(opt, max(1, steps // 20), steps)
-        order = train_rows[:]
-        random.shuffle(order)
-        model.train()
-        t1, run, losses = time.time(), 0.0, []
-        for i, r in enumerate(order):
-            loss = model(**encode(r)).loss / accum
-            loss.backward()
-            run += loss.item() * accum
-            if (i + 1) % accum == 0 or i == len(order) - 1:
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                opt.step(); sched.step(); opt.zero_grad()
-            if (i + 1) % 100 == 0:
-                losses.append(round(run / 100, 4)); print(f"{name}: {i + 1}/{len(order)} loss {run / 100:.4f}", flush=True); run = 0.0
-        info.update({"train_examples": len(order), "updates": steps, "train_s": round(time.time() - t1, 1), "loss_every_100": losses})
-        import os
-        os.makedirs(f"/runs/{tag}/{name}", exist_ok=True)
-        model.save_pretrained(f"/runs/{tag}/{name}/adapter")
-        vol.commit()
+        t1, losses, dev = time.time(), [], []
+        for ep in range(1, epochs + 1):
+            order = train_rows[:]
+            random.shuffle(order)   # a fresh shuffle each epoch; epoch 1 matches run1's single-pass order
+            model.train()
+            run = 0.0
+            for i, r in enumerate(order):
+                loss = model(**encode(r)).loss / accum
+                loss.backward()
+                run += loss.item() * accum
+                if (i + 1) % accum == 0 or i == len(order) - 1:
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    opt.step(); sched.step(); opt.zero_grad()
+                if (i + 1) % 100 == 0:
+                    losses.append(round(run / 100, 4)); print(f"{name} ep{ep}: {i + 1}/{len(order)} loss {run / 100:.4f}", flush=True); run = 0.0
+            sub = "adapter" if epochs == 1 else f"adapter_ep{ep}"
+            model.save_pretrained(f"/runs/{tag}/{name}/{sub}")
+            vol.commit()
+            if dev_rows:
+                model.eval()
+                model.gradient_checkpointing_disable()
+                cer = dev_cer(generate(dev_rows, f"/runs/{tag}/{name}/dev_ep{ep}.preds.jsonl"))
+                model.gradient_checkpointing_enable()
+                dev.append({"epoch": ep, "dev_trim_letter_cer": round(cer, 5)})
+                print(f"{name} ep{ep}: dev CER {cer:.4f}", flush=True)
+                open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps({**info, "dev": dev})); vol.commit()
+        info.update({"train_examples": len(train_rows), "epochs": epochs, "updates": steps,
+                     "train_s": round(time.time() - t1, 1), "loss_every_100": losses})
+        if dev:
+            # GOTCHA: ties go to the EARLIER epoch (min over a list in epoch order), fixed before any result.
+            best = min(dev, key=lambda x: x["dev_trim_letter_cer"])["epoch"]
+            info.update({"dev": dev, "chosen_epoch": best})
+            if best != epochs:
+                set_peft_model_state_dict(model, load_file(f"/runs/{tag}/{name}/adapter_ep{best}/adapter_model.safetensors"))
         model = model.merge_and_unload()
         model.gradient_checkpointing_disable()
     model.eval()
-    import os
-    os.makedirs(f"/runs/{tag}/{name}", exist_ok=True)
     open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps(info))
-    pf = open(f"/runs/{tag}/{name}/preds.jsonl", "w")
-    preds, t2 = [], time.time()
-    # GOTCHA: line items are generated 16 at a time (left padding). One at a time took ~20 s per line on
-    # an A100 (base output often runs to the 400-token cap, smoke test 2026-12-01). Pages stay batch 1.
-    proc.tokenizer.padding_side = "left"
-    prompt = proc.apply_chat_template(msgs(), add_generation_prompt=True)
-    batches, cur = [], []
-    for r in eval_rows:
-        if r["max_new"] > 1000:
-            batches.append([r])
-        else:
-            cur.append(r)
-            if len(cur) == 16:
-                batches.append(cur); cur = []
-    if cur:
-        batches.append(cur)
-    for b in batches:
-        imgs = [Image.open(io.BytesIO(r["jpg"])).convert("RGB") for r in b]
-        inp = proc(text=[prompt] * len(b), images=imgs, return_tensors="pt", padding=True).to("cuda")
-        with torch.no_grad():
-            gen = model.generate(**inp, max_new_tokens=max(r["max_new"] for r in b), do_sample=False, repetition_penalty=1.05)
-        n_in = inp["input_ids"].shape[1]
-        for r, g in zip(b, gen):
-            new = g[n_in:]
-            n_tok = int((new != proc.tokenizer.pad_token_id).sum())
-            preds.append({"id": r["id"], "pred": proc.decode(new, skip_special_tokens=True), "native_xml": True,
-                          "gpu": info["gpu"], "finish": "length" if n_tok >= r["max_new"] else "stop"})
-            pf.write(json.dumps(preds[-1], ensure_ascii=False) + "\n")
-        pf.flush(); vol.commit()
+    t2 = time.time()
+    preds = generate(eval_rows, f"/runs/{tag}/{name}/preds.jsonl")
     info["eval_s"] = round(time.time() - t2, 1)
-    pf.close()
     open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps(info))
     vol.commit()
     return {"info": info, "preds": preds}
 
 
-def rows_from(jsonl, with_target, max_new=None):
-    """Load example/eval rows from a repo-relative JSONL, attaching image bytes."""
+def rows_from(jsonl, with_target, max_new=None, with_ref=False):
+    """Load example/eval rows from a repo-relative JSONL, attaching image bytes (and the ref for dev rows)."""
     out = []
     for l in open(ROOT / jsonl, encoding="utf-8"):
         if not l.strip():
@@ -166,48 +213,83 @@ def rows_from(jsonl, with_target, max_new=None):
             row["target"] = r["target"]
         if max_new:
             row["max_new"] = max_new
+        if with_ref:
+            row["ref"] = r["ref"]
         out.append(row)
     return out
 
 
+EVALS = {  # name -> (refs jsonl, max new tokens); pages use 5000, lines 400 (run1)
+    "tq_lines": ("data/raw/tq2025_test/refs.jsonl", 400),
+    "tq_pages": ("data/raw/tq2025_test/pages_one_per_book.jsonl", 5000),
+    "catmus_test": ("data/raw/catmus_eval/test/refs.jsonl", 400),
+}
+
+
+def fetch(tag, arms, od):
+    """Copy each arm's info.json, test preds and per-epoch dev preds from the Volume into od."""
+    for k in arms:
+        try:
+            names = [e.path.rsplit("/", 1)[-1] for e in vol.listdir(f"{tag}/{k}")]
+        except Exception as ex:
+            print(f"arm {k}: nothing on volume ({type(ex).__name__})", flush=True)
+            continue
+        for fn in names:
+            if fn == "info.json" or fn.endswith(".jsonl"):
+                (od / f"{k}.{fn}").write_bytes(b"".join(vol.read_file(f"{tag}/{k}/{fn}")))
+        print(f"arm {k}: fetched {sorted(n for n in names if n == 'info.json' or n.endswith('.jsonl'))}", flush=True)
+
+
 def main():
-    """CLI: run --arms (base,real,synth) in parallel containers; save predictions under train/runs/<tag>/."""
+    """CLI: run --arms in parallel A100 containers, or --fetch a finished tag; results under train/runs/<tag>/.
+
+    Arms: base (no training), real (real lines), synth (real lines + synthetic pages, run1's name),
+    synthonly (synthetic pages only). --eval picks the test sets (run1: tq_lines,tq_pages).
+    --epochs N with --dev scores every epoch on the CATMuS dev lines and tests the best one.
+    --detach keeps the Modal app running if this laptop disconnects; then use --fetch later.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--arms", default="base,real,synth")
     ap.add_argument("--key", default="FRESH1")
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--eval", default="tq_lines,tq_pages")
+    ap.add_argument("--synth-set", default="train/sets/synth_pages.jsonl")
+    ap.add_argument("--epochs", type=int, default=1)
+    ap.add_argument("--dev", action="store_true", help="score each epoch on data/raw/catmus_eval/dev; test the best")
+    ap.add_argument("--detach", action="store_true")
+    ap.add_argument("--fetch", action="store_true", help="only download a tag's results from the Volume")
     ap.add_argument("--smoke", action="store_true", help="8 train rows + 4 eval rows: catch setup errors cheaply")
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT / "train"))
     import modal_keys
     ws = modal_keys.use_key(a.key)
-    real = rows_from("train/sets/real_lines.jsonl", True)
-    synth = rows_from("train/sets/synth_pages.jsonl", True)
-    ev = rows_from("data/raw/tq2025_test/refs.jsonl", False, 400) + rows_from("data/raw/tq2025_test/pages_one_per_book.jsonl", False, 5000)
-    sets = {"base": [], "real": real, "synth": real + synth}
-    if a.smoke:
-        sets = {k: v[:6] + synth[:2] if k == "synth" else v[:8] for k, v in sets.items()}
-        ev = ev[:3] + ev[-1:]
     arms = a.arms.split(",")
-    print(f"workspace {ws} ({a.key}); GPU {GPU}; arms {arms}; train sizes "
-          f"{ {k: len(sets[k]) for k in arms} }; eval {len(ev)}", flush=True)
     od = ROOT / "train" / "runs" / a.tag
     od.mkdir(parents=True, exist_ok=True)
+    if a.fetch:
+        fetch(a.tag, arms, od)
+        return
+    real = rows_from("train/sets/real_lines.jsonl", True)
+    synth = rows_from(a.synth_set, True)
+    ev = [r for name in a.eval.split(",") for r in rows_from(EVALS[name][0], False, EVALS[name][1])]
+    dev = rows_from("data/raw/catmus_eval/dev/refs.jsonl", False, 400, with_ref=True) if a.dev else None
+    sets = {"base": [], "real": real, "synth": real + synth, "synthonly": synth}
+    if a.smoke:
+        sets = {k: (v[:6] + synth[:2] if k == "synth" else v[:8]) for k, v in sets.items()}
+        ev = ev[:3] + ev[-1:]
+        dev = dev[:4] if dev else None
+    print(f"workspace {ws} ({a.key}); GPU {GPU}; arms {arms}; train sizes "
+          f"{ {k: len(sets[k]) for k in arms} }; eval {len(ev)}; dev {len(dev) if dev else 0}; epochs {a.epochs}", flush=True)
     t = time.time()
-    with app.run():
-        calls = {k: arm.spawn(k, sets[k], ev, 0, a.tag) for k in arms}
+    with app.run(detach=a.detach):
+        calls = {k: arm.spawn(k, sets[k], ev, 0, a.tag, a.epochs if k != "base" else 1, dev if k != "base" else None)
+                 for k in arms}
         for k, c in calls.items():
             try:
-                res = c.get()
-                print(json.dumps(res["info"]), flush=True)
+                print(json.dumps(c.get()["info"]), flush=True)
             except Exception as ex:  # timeout or crash: whatever reached the Volume is still recovered below
                 print(f"arm {k} FAILED: {type(ex).__name__}: {ex}", flush=True)
-            for fn in ("preds.jsonl", "info.json"):
-                try:
-                    data = b"".join(vol.read_file(f"{a.tag}/{k}/{fn}"))
-                    (od / f"{k}.{fn}").write_bytes(data)
-                except Exception as ex:
-                    print(f"arm {k}: no {fn} on volume ({type(ex).__name__})", flush=True)
+            fetch(a.tag, [k], od)
             print(f"arm {k} saved; local wall {round(time.time() - t, 1)} s", flush=True)
 
 
