@@ -31,7 +31,7 @@ import page as PG  # noqa: E402
 CACHE = ROOT / "synth" / "out" / "hand_stats.json"
 LOCKED = ROOT / "registry" / "inputs" / "locked_ocrjit_catmus_test.txt"
 GLOSS_CACHE = ROOT / "synth" / "out" / "gloss_stats.json"
-GLOSS_STATS_VERSION = 2   # 2 = measured with page.fill_mask() in extract(), plus gloss_caps_frac (fixes-1)
+GLOSS_STATS_VERSION = 3   # 3 = measured with the fixes-1 extract() (fill_mask, keep-marks, lost_marks rejection)
 REAL_MAIN_TYPES = ("DefaultLine",)   # glossed_real main column: main text only, no interlinear glosses
 REAL_MIN_MARGIN = 150   # usable margin lines (lead's brief, 2026-12-01); also the raw-count pre-filter in gloss_stats()
 REAL_MIN_MAIN = 100     # usable main DefaultLine lines
