@@ -31,12 +31,19 @@ import page as PG  # noqa: E402
 CACHE = ROOT / "synth" / "out" / "hand_stats.json"
 LOCKED = ROOT / "registry" / "inputs" / "locked_ocrjit_catmus_test.txt"
 GLOSS_CACHE = ROOT / "synth" / "out" / "gloss_stats.json"
+GLOSS_STATS_VERSION = 2   # 2 = measured with page.fill_mask() in extract(), plus gloss_caps_frac (fixes-1)
 REAL_MAIN_TYPES = ("DefaultLine",)   # glossed_real main column: main text only, no interlinear glosses
 REAL_MIN_MARGIN = 150   # usable margin lines (lead's brief, 2026-12-01); also the raw-count pre-filter in gloss_stats()
 REAL_MIN_MAIN = 100     # usable main DefaultLine lines
 # blank-paper positions tried per crop for glossed_real grain (page.paper_bank `tries`; 12 elsewhere).
 # St. Gallen crops are tight: 12 tries gave 12-19 patches, below page.py's 50; 200 gave 112-298.
 REAL_GRAIN_TRIES = 200
+# A book whose usable margin lines are mostly headword lists, not commentary, is not a real-gloss
+# hand (Shardul, 2026-12-01). Measured share of usable margin lines that are mostly capitals
+# (mostly_capitals()): Bamberg Class. 30 65.5% (e.g. 'SCABIO SCABO', 'IN SOR'), Cod. Sang. 18
+# 0%, Cod. Sang. 863 0%. Any cut from 1% to 65% separates them; 30% leaves room for a
+# commentary that has some capital lemmata or initials.
+REAL_MAX_CAPS = 0.30
 
 
 def zone_counts():
@@ -140,7 +147,7 @@ def eligible_hands(st):
 
 
 def usable(lines):
-    """Run page.build() prepare()'s rejections on source lines; return [x-height, ink width] per usable line.
+    """Run page.build() prepare()'s rejections on source lines; return [x-height, ink width, text] per usable line.
 
     Same three rejections as prepare(): no ink, extra writing, lost faint ink. So a count here is
     the number of lines a real-gloss page can actually draw from that pool. Used by measure_gloss().
@@ -151,8 +158,18 @@ def usable(lines):
         if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]) or e["lost_faint"] > 0:
             continue
         c = np.where(e["core"].any(0))[0]
-        out.append([float(e["xh"]), int(c[-1] + 1 - c[0])])
+        out.append([float(e["xh"]), int(c[-1] + 1 - c[0]), l["text"]])
     return out
+
+
+def mostly_capitals(text):
+    """True when more than 60% of a label's cased letters are upper case: a headword ('TVRBO'), not commentary.
+
+    measure_gloss() uses it for the REAL_MAX_CAPS rule. It reads the exact CATMuS label. Medieval
+    signs without case (ꝑ, ꝰ ...) are neither upper nor lower, so they are ignored.
+    """
+    letters = [ch for ch in text if ch.isalpha() and ch.lower() != ch.upper()]
+    return bool(letters) and sum(ch.isupper() for ch in letters) / len(letters) > 0.6
 
 
 def measure_gloss(shelfmark):
@@ -168,8 +185,10 @@ def measure_gloss(shelfmark):
     main_src = PG.load_codex(shelfmark, line_types=REAL_MAIN_TYPES)
     gloss_src = PG.load_codex(shelfmark, regions=("MarginTextZone",))
     main, gloss = usable(main_src), usable(gloss_src)
+    caps = sum(mostly_capitals(t) for _, _, t in gloss) / max(1, len(gloss))
+    main, gloss = [[x, w] for x, w, _ in main], [[x, w] for x, w, _ in gloss]
     pct = lambda v, q: [float(x) for x in np.percentile(v, q)] if v else None
-    return {"shelfmark": shelfmark,
+    return {"shelfmark": shelfmark, "version": GLOSS_STATS_VERSION,
             "main_lines": len(main_src), "main_usable": len(main),
             "main_xh": float(np.median([x for x, _ in main])) if main else None,
             "main_width_p": pct([w for _, w in main], [20, 50, 80, 95]),
@@ -177,6 +196,7 @@ def measure_gloss(shelfmark):
             "gloss_xh": float(np.median([x for x, _ in gloss])) if gloss else None,
             "gloss_xh_p": pct([x for x, _ in gloss], [10, 90]),
             "gloss_width_p": pct([w for _, w in gloss], [20, 50, 80, 95]),
+            "gloss_caps_frac": round(caps, 3),
             "grain_patches_main": count_patches(main_src),
             "grain_patches": count_patches(main_src + gloss_src, tries=REAL_GRAIN_TRIES),
             "main_xw": main, "gloss_xw": gloss}
@@ -190,8 +210,13 @@ def gloss_stats(st, refresh=False):
     pass, and only these few (3 on 2026-12-01) are measured. Measuring takes minutes, mostly
     page.load_codex reading every parquet file. Read by make_layout, tests and the CLI below.
     """
+    # GOTCHA: a cache from before GLOSS_STATS_VERSION lacks gloss_caps_frac and was measured with
+    # the pre-fill_mask extract(); real_gloss_hands() would then return no book at all. So an
+    # out-of-date cache is re-measured, never trusted.
     if GLOSS_CACHE.exists() and not refresh:
-        return json.loads(GLOSS_CACHE.read_text())
+        gs = json.loads(GLOSS_CACHE.read_text())
+        if gs and all(g.get("version") == GLOSS_STATS_VERSION for g in gs.values()):
+            return gs
     lk = locked()
     out = {}
     for s in sorted(s for s, h in st.items() if h["margin_notes"] >= REAL_MIN_MARGIN and s not in lk):
@@ -214,7 +239,9 @@ def real_gloss_hands(st, gs):
     - >= REAL_MIN_MARGIN usable margin lines and >= REAL_MIN_MAIN usable main (DefaultLine) lines;
     - paper chroma >= 10 and main x-height 18-60 px, as in eligible_hands();
     - >= 50 grain patches over main + margin crops at REAL_GRAIN_TRIES, which is what page.build()
-      draws a glossed_real page's grain from (it exits below 50).
+      draws a glossed_real page's grain from (it exits below 50);
+    - at most REAL_MAX_CAPS of the usable margin lines mostly capitals, so the margin is commentary
+      and not a headword list. This rule excludes Bamberg Class. 30 (Shardul, 2026-12-01).
     No line-width consistency rule: gloss columns are ragged by design, and main DefaultLine widths
     are already consistent once interlinear lines are out (p20 >= 0.86 p80 in all three candidates).
     """
@@ -228,7 +255,8 @@ def real_gloss_hands(st, gs):
         if s in lk or role.get(s) != "train" or not ink.get(s) or not h or not g["main_xh"]:
             continue
         if (g["gloss_usable"] >= REAL_MIN_MARGIN and g["main_usable"] >= REAL_MIN_MAIN and (h["paper_chroma"] or 0) >= 10
-                and 18 <= g["main_xh"] <= 60 and g["grain_patches"] >= 50):
+                and 18 <= g["main_xh"] <= 60 and g["grain_patches"] >= 50
+                and g.get("gloss_caps_frac", 1.0) <= REAL_MAX_CAPS):  # a cache without the field fails closed
             out.append(s)
     return sorted(out)
 
@@ -259,4 +287,5 @@ if __name__ == "__main__":
         for s, g in sorted(gs.items()):
             print(f"  {'REAL_GLOSS' if s in real else 'rejected  '} main {g['main_usable']:4d}/{g['main_lines']:4d} "
                   f"margin {g['gloss_usable']:4d}/{g['gloss_lines']:4d} xh {g['main_xh']:.0f}/{g['gloss_xh']:.0f} "
-                  f"grain {g['grain_patches']:3d} (main only {g['grain_patches_main']:3d})  {s}")
+                  f"grain {g['grain_patches']:3d} (main only {g['grain_patches_main']:3d}) "
+                  f"capitals {g.get('gloss_caps_frac', float('nan')):.1%}  {s}")

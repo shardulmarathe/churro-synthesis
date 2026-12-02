@@ -12,10 +12,12 @@ directly. It builds one Saint-Omer page with synth.page.build() and verifies:
 Covers the two fixed layouts plus one generated layout of each kind (one_col, two_col, glossed),
 and one glossed_real page, whose gloss lines must be that same book's MarginTextZone rows and
 whose main lines must be its MainZone DefaultLine rows (read back from the source parquet).
+First, check_fill_mask() checks on two known source lines that interior polygon fill is not copied as
+ink while real near-black ink is kept.
 
 Run: ./.venv/bin/python -I tests/test_page_labels.py   (exit 0 = all checks passed)
-Needs data/raw/catmus_medieval and split/split.json, CPU only, about 9 min (8:45 on 2026-12-01 with the
-glossed_real page from Bamberg, a 7,000 px wide leaf; plus a one-off gloss_stats measurement if uncached).
+Needs data/raw/catmus_medieval and split/split.json, CPU only, a few minutes (3:03 to the glossed_real
+page on 2026-12-01), plus a one-off gloss_stats measurement when synth/out/gloss_stats.json is out of date.
 """
 
 import json
@@ -134,8 +136,33 @@ def check_real_gloss(rec):
           f"MarginTextZone, all from {rec['main_codex']}")
 
 
+def source_crop(line_id):
+    """Decode one CATMuS line crop from data/raw by its line_id (for the fill_mask checks)."""
+    f, row = line_id.split("#")
+    im = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["im"]).column("im")[int(row)].as_py()
+    return cv2.imdecode(np.frombuffer(im["bytes"], np.uint8), cv2.IMREAD_COLOR)
+
+
+def check_fill_mask():
+    """page.fill_mask() removes interior polygon fill and never real ink, on two known real lines.
+
+    Sang. 863 'Vox quondã ...' copied black polygon bridges between its words as ink before
+    fixes-1, so its core must now hold no pure-black (max channel <= 4) pixel. Saint-Omer 716 #392
+    has 5,943 core pixels of real ink darker than 18, so fill_mask must add nothing to pad_mask there.
+    """
+    img = source_crop("train/L-Lat.C-11.S-Car.St__Gallen__Stiftsbibliothek__Cod__Sang__863.H-c5263.Part-0.parquet#182")
+    assert (PG.fill_mask(img) & ~PG.pad_mask(img)).any(), "fill_mask found no interior fill on Sang. 863 #182"
+    core = PG.extract(img)["core"]
+    assert not (core & (img.max(axis=2) <= 4)).any(), "polygon fill still copied as ink on Sang. 863 #182"
+    img = source_crop("train/L-Lat.C-13.S-Pra.Saint_Omer__BM_716__Tome_7.H-08b02.Part-0.parquet#392")
+    assert not (PG.fill_mask(img) & ~PG.pad_mask(img)).any(), "fill_mask masked real dark ink on Saint-Omer #392"
+    assert (PG.extract(img)["core"] & (img.max(axis=2) <= 18)).sum() >= 5000, "Saint-Omer #392 lost its dark ink"
+    print("OK fill_mask: Sang. 863 #182 fill removed from core; Saint-Omer 716 #392 dark ink untouched")
+
+
 def main():
-    """Run the checks on the fixed layouts, then on one generated layout of each kind."""
+    """Run the fill_mask checks, the fixed layouts, then one generated layout of each kind."""
+    check_fill_mask()
     check("saintomer_two_col.json", 11)
     check("maz915_glossed.json", 11)
     st = HS.stats()

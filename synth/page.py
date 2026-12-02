@@ -90,6 +90,39 @@ def pad_mask(img):
     return cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
 
 
+def fill_mask(img):
+    """pad_mask() plus the CATMuS polygon fill that does NOT touch the crop border, grown 3 px.
+
+    extract() uses this so interior fill is never copied as ink. A near-black (<= 18) component
+    away from the border is fill when either:
+    - it is solid synthetic black: >= 20 px, and >= 20% of it at max channel <= 4. Polygon fill is
+      pure black before JPEG; scanned ink is not. On 1,278 such components in 60 Saint-Omer 716
+      lines (real ink that dark), the largest share was 0.056; fill in Sang. 863 is mostly > 0.8;
+    - it is a 1 px tall horizontal run >= 10 px long: the polygon-edge hairlines that cross whole
+      DivaHisDB crops (183 such runs in Sang. 863's 455 lines). There are none in 60 lines each of
+      Saint-Omer 716, CLM 13027 and Nero E VI; Saint-Omer's 4 thin runs are 2 px tall, inside
+      real letters, and are not matched.
+    GOTCHA: neither criterion matches components under 20 px with height > 1. Saint-Omer's
+    strokes hold 5-9 px blobs that are 20-40% pure black; masking those would cut holes in letters.
+    Only extract() uses this; paper_bank() and shadow_profile() keep pad_mask() (their ink tests
+    already reject fill), so pages built from fill-free crops are unchanged.
+    """
+    mx = img.max(axis=2)
+    lab, _ = ndi.label(mx <= 18)
+    border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+    m = np.isin(lab, list(border)) if border else np.zeros(mx.shape, bool)
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        if sl is None or i in border:
+            continue
+        comp = lab[sl] == i
+        a = int(comp.sum())
+        solid = a >= 20 and (mx[sl][comp] <= 4).mean() >= 0.2
+        hairline = (sl[0].stop - sl[0].start) == 1 and (sl[1].stop - sl[1].start) >= 10
+        if solid or hairline:
+            m[sl] |= comp
+    return cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+
+
 def far_paper(f, pad, dist=16):
     """Median colour of paper more than `dist` px from any ink and outside the polygon fill.
 
@@ -122,7 +155,7 @@ def extract(img):
     reach the page.
     """
     h, wd = img.shape[:2]
-    pad = pad_mask(img)
+    pad = fill_mask(img)  # border pad AND interior polygon fill (fixes-1: black ticks on Sang. 863 pages)
     f = img.astype(np.float32)
     med = np.median(f[~pad], axis=0) if (~pad).any() else np.array([200, 200, 200], np.float32)
     f2 = f.copy()
