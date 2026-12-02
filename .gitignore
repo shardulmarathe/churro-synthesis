@@ -23,3 +23,6 @@ modal.toml
 # Restart: downloaded datasets and generated pages never go in git
 data/raw/
 synth/out/
+
+# agent worktrees
+.claude/
