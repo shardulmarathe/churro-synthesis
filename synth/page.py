@@ -94,16 +94,15 @@ def fill_mask(img):
     """pad_mask() plus the CATMuS polygon fill that does NOT touch the crop border, grown 3 px.
 
     extract() uses this so interior fill is never copied as ink. A near-black (<= 18) component
-    away from the border is fill when either:
-    - it is solid synthetic black: >= 20 px, and >= 20% of it at max channel <= 4. Polygon fill is
-      pure black before JPEG; scanned ink is not. On 1,278 such components in 60 Saint-Omer 716
-      lines (real ink that dark), the largest share was 0.056; fill in Sang. 863 is mostly > 0.8;
-    - it is a 1 px tall horizontal run >= 10 px long: the polygon-edge hairlines that cross whole
-      DivaHisDB crops (183 such runs in Sang. 863's 455 lines). There are none in 60 lines each of
-      Saint-Omer 716, CLM 13027 and Nero E VI; Saint-Omer's 4 thin runs are 2 px tall, inside
-      real letters, and are not matched.
-    GOTCHA: neither criterion matches components under 20 px with height > 1. Saint-Omer's
-    strokes hold 5-9 px blobs that are 20-40% pure black; masking those would cut holes in letters.
+    away from the border is fill when it is solid synthetic black: >= 20 px, >= 3 px tall, and
+    >= 20% of it at max channel <= 4. Polygon fill is pure black before JPEG; scanned ink is not.
+    On 1,278 such components in 60 Saint-Omer 716 lines (real ink that dark), the largest share
+    was 0.056; fill in Sang. 863 is mostly > 0.8.
+    GOTCHA: 1-2 px tall runs (the polygon-edge hairlines crossing DivaHisDB crops) are NOT masked.
+    A first version masked them; the 7 px dilation then cut through every ascender the hairline
+    crossed, and the cut-off tops were removed as "neighbour fragments" (Sang. 863 'd', 'b', 'l',
+    2026-12-01). The hairline stays copied, as reported. Components under 20 px are not masked
+    either: Saint-Omer's strokes hold 5-9 px blobs that are 20-40% pure black.
     Only extract() uses this; paper_bank() and shadow_profile() keep pad_mask() (their ink tests
     already reject fill), so pages built from fill-free crops are unchanged.
     """
@@ -116,9 +115,7 @@ def fill_mask(img):
             continue
         comp = lab[sl] == i
         a = int(comp.sum())
-        solid = a >= 20 and (mx[sl][comp] <= 4).mean() >= 0.2
-        hairline = (sl[0].stop - sl[0].start) == 1 and (sl[1].stop - sl[1].start) >= 10
-        if solid or hairline:
+        if a >= 20 and (sl[0].stop - sl[0].start) >= 3 and (mx[sl][comp] <= 4).mean() >= 0.2:
             m[sl] |= comp
     return cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
 
@@ -1027,14 +1024,29 @@ def build(layout, seed):
         if not lay.get("blocks") else draw_block_ruling(P, blocks, rng)
     reading = 0
 
-    def place(e2, x0, x1, base_y, align="left"):
-        """Put a sliced/scaled ink map on the page, aligned in [x0, x1] (left/center/right); return its box."""
-        nonlocal P
+    def geometry(e2, x0, x1, base_y, align):
+        """Where place() will put e2: (top, left, ink box). Pure arithmetic, nothing is drawn.
+
+        fill() uses the box to refuse a line that would run into an existing region before any
+        ink or rng draw happens; place() uses the same numbers, so planned and placed boxes match.
+        """
         c = np.where(e2["core"].any(0))[0]
         ink_w = c[-1] + 1 - c[0]
         x_left = {"left": x0, "center": (x0 + x1 - ink_w) / 2, "right": x1 - ink_w}[align]
         top = int(round(base_y - e2["band"][1]))
         left = int(round(x_left - c[0]))
+        ys, xs = np.nonzero(e2["core"])
+        return top, left, [int(left + xs.min()), int(top + ys.min()), int(left + xs.max() + 1), int(top + ys.max() + 1)]
+
+    def clear(box, gap):
+        """True when box, grown by gap px on every side, meets no region already recorded on the page."""
+        g = {"_new": {"box": [box[0] - gap, box[1] - gap, box[2] + gap, box[3] + gap]}}
+        return not any(region_overlaps(dict(g, r=r)) for r in rec["regions"].values())
+
+    def place(e2, x0, x1, base_y, align="left"):
+        """Put a sliced/scaled ink map on the page, aligned in [x0, x1] (left/center/right); return its box."""
+        nonlocal P
+        top, left, _ = geometry(e2, x0, x1, base_y, align)
         h, w = e2["w"].shape
         ya, xa, yb, xb = max(0, top), max(0, left), min(H, top + h), min(W, left + w)
         if yb <= ya or xb <= xa:
@@ -1080,20 +1092,49 @@ def build(layout, seed):
         out, pending, n_short = [], [], 0
         pool = pools[block["codex"]]
         bw = x1 - x0
+        gap = 0.5 * block["xh"]
+        fresh_i = None   # pool index of a candidate none of whose pieces is placed yet
         for base_y in rows:
-            if not pending:
-                for i, c in enumerate(pool):
-                    f = fits(block, c, bw, n_short, len(out))
-                    if f:
-                        pool.pop(i)
-                        s, pieces = f
-                        pending = [(c, s, pc) for pc in pieces]
-                        break
-            if not pending:
-                return out
-            c, s, (label, span, px0, px1) = pending.pop(0)
+            skip = set()
+            e2, exhausted = None, False
+            while True:
+                if not pending:
+                    for i, c in enumerate(pool):
+                        if id(c) in skip:
+                            continue
+                        f = fits(block, c, bw, n_short, len(out))
+                        if f:
+                            pool.pop(i)
+                            s, pieces = f
+                            pending = [(c, s, pc) for pc in pieces]
+                            fresh_i = i
+                            break
+                if not pending:
+                    exhausted = True
+                    break
+                c, s, (label, span, px0, px1) = pending[0]
+                e2 = slice_scale(c["e"], px0, px1, s)
+                # GOTCHA (fixes-1): a line whose ink box would run into an existing region (running
+                # head, page number, another block or note), grown by 0.5 x-height, is refused here,
+                # BEFORE any ink or rng draw. Tall ascenders under a running head and an upscaled
+                # page-number crop overlapped main/gloss blocks on 5 of 52 pages (poster_batch).
+                if e2["core"].any() and not clear(geometry(e2, x0, x1, base_y, block.get("align", "left"))[2], gap):
+                    e2 = None
+                    if fresh_i is not None:     # untouched candidate: back into the pool, try the next
+                        pool.insert(fresh_i, c)
+                        skip.add(id(c))
+                        pending, fresh_i = [], None
+                        continue
+                    pending.pop(0)              # a later piece of a cut line: leave this row empty
+                    break
+                pending.pop(0)
+                fresh_i = None
+                break
+            if e2 is None:
+                if exhausted and not skip:
+                    return out          # pool has nothing that fits this block at all
+                continue                # every fitting line collides at this row: try the next row
             l, e = c["l"], c["e"]
-            e2 = slice_scale(e, px0, px1, s)
             if not e2["core"].any():
                 continue
             box = place(e2, x0, x1, base_y, block.get("align", "left"))
@@ -1131,7 +1172,6 @@ def build(layout, seed):
     if slot and "note" in pools:
         mains = [r for r in rec["lines"] if r["role"] == "main"]
         x0, x1 = (slot["x0"], slot["x1"]) if recto else (W - slot["x1"], W - slot["x0"])
-        used_y = []
         for k in range(int(rng.randint(1, 4))):
             if not mains:
                 break
@@ -1139,13 +1179,19 @@ def build(layout, seed):
             y0 = anchor["baseline_y"]
             nrows = rng.randint(1, 3)
             rows = [y0 + i * slot["pitch"] for i in range(nrows)]
-            if any(abs(y0 - u) < (nrows + 2) * slot["pitch"] for u in used_y) or rows[-1] > H * 0.9:
+            # GOTCHA (fixes-1): the old test |y0 - u| < (nrows + 2) * pitch used only the NEW note's
+            # row count, so a 1-row note 3.2 pitches under a 3-row note was accepted and their boxes
+            # overlapped by 15 px. Now the note's planned extent (its rows, 2 x-heights above the first
+            # baseline, 1 below the last, plus the 0.5 x-height gap) must meet no existing region;
+            # fill() then checks every line's real box, which catches crops taller than that margin.
+            sx = slot["xh"]
+            extent = [x0, rows[0] - 2.0 * sx, x1, rows[-1] + 1.0 * sx]
+            if rows[-1] > H * 0.9 or not clear(extent, 0.5 * sx):
                 continue
             nb = {"id": f"note_{k}", "role": "note", "codex": "note", "xh": slot["xh"],
                   "scale_range": slot.get("scale_range", [0.4, 1.6]), "fill_min": 0.0, "cut": True}
             placed = fill(nb, rows, x0, x1)
             if placed:
-                used_y.append(y0)
                 region(nb["id"], "note", placed, {"anchor_line_reading_index": anchor["reading_index"]})
                 rec["links"].append({"type": "note_to_line", "from": nb["id"], "to_reading_index": anchor["reading_index"],
                                      "to_region": anchor["region"]})
