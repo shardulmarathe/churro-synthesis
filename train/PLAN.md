@@ -64,3 +64,13 @@ Found by the GPU smoke test (4 eval items, predictions inspected, nothing scored
   having 2 clusters. Nothing else in the plan changed.
 - Also changed (not a design change): eval generates line items 16 at a time, because one at a time
   took ~20 s per line.
+
+## Amendment 2 (2026-12-01, ~19:10, BEFORE training)
+- **Real training lines filtered with `page.extra_writing`,** the same rule synthetic pages use. 120 of
+  1,279 sampled CATMuS lines had writing outside their label (neighbour-line fragments, interlinear
+  words). The `real` set is now **1,159 lines from 67 books**, and both arms use exactly this set.
+- **Synthetic set:** `synth/out/poster_batch` (seed 7): 40 pages from 11 hands (22 one-column,
+  11 two-column, 7 glossed). The page-quality gate rejected and redrew 11 under-filled pages.
+- **Real test crops were checked by eye (20 random):** each shows its labelled line, and many also show
+  clipped fragments of neighbouring lines, as tight ALTO crops do. The test is NOT filtered. Editing
+  real ground truth after looking at it is not allowed.

@@ -29,6 +29,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "train"))
 import format as F  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "synth"))
+import page as PG  # noqa: E402
+
 SEED, PER_BOOK = 0, 20
 
 
@@ -61,16 +64,25 @@ def real_lines():
             if r["shelfmark"] in books and r["region"] == "MainZone" and r["language"] == "Latin" and (r["text"] or "").strip():
                 by_book.setdefault(r["shelfmark"], []).append((f"{rel}#{i}", r))
     rng = random.Random(SEED)
+    dropped = [0]
     od = ROOT / "data" / "raw" / "train_sets" / "real_lines"
     od.mkdir(parents=True, exist_ok=True)
     rows = []
     for s in sorted(by_book):
         for lid, r in rng.sample(by_book[s], min(PER_BOOK, len(by_book[s]))):
             img = cv2.imdecode(np.frombuffer(r["im"]["bytes"], np.uint8), cv2.IMREAD_COLOR)
+            # Amendment 2 (2026-12-01, before training): drop crops holding writing not in their label
+            # (neighbour-line fragments, interlinear words). That was 121 of 1,279 sampled lines (9.5%).
+            # Same rule synthetic pages use (page.extra_writing), so both arms see equally clean real lines.
+            e = PG.extract(img)
+            if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]):
+                dropped[0] += 1
+                continue
             p = od / (lid.replace("/", "__").replace("#", "_") + ".jpg")
             jpeg(img, p)
             rows.append({"id": f"real/{lid}", "image": str(p.relative_to(ROOT)), "system": F.SYSTEM,
                          "target": line_target(r["text"]), "kind": "real_line", "book": s})
+    print(f"real_lines: dropped {dropped[0]} sampled lines that fail page.extra_writing")
     return rows
 
 
