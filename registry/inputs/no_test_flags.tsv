@@ -1,0 +1,2 @@
+# shelfmark	no_test_reason	evidence / decision
+Paris, Archives nationales, LL 108A	register_series_with_train_volumes	Same Notre-Dame chapter register series as LL 108B and LL 110 (same canons' names, likely same scribes; near-duplicate lines found by split/make_split.py). Source dataset e-NDP is in CHURRO-DS training. Dropped from test by Shardul 2026-12-01.

@@ -3,8 +3,9 @@
 The registry is the single gate for the restart. The book-level split is drawn from it, and the
 ink bank may only read books it marks as train. It reads only the metadata columns, never the
 images, from data/raw/catmus_medieval/*/*.parquet (written by data/fetch_catmus.py). It
-cross-checks four lists in registry/inputs/ (locked OCR-JIT test, old fresh-test manuscripts,
-known aliases, manual flags with written evidence) and writes registry/books.csv.
+cross-checks five lists in registry/inputs/ (locked OCR-JIT test, old fresh-test manuscripts,
+known aliases, manual hard-exclusion flags, manual no-test flags, each with written evidence) and
+writes registry/books.csv, including eligible_ink, the gate synth/page.py enforces.
 
 GOTCHA: eligibility is decided here, not in the split script. If a rule changes (scope, a newly
 found alias), change it here and rebuild. Patching books.csv by hand would let the split and
@@ -87,7 +88,7 @@ def scan_catmus():
     return books
 
 
-def exclusion_reasons(shelfmark, b, locked, fresh, alias_keys, manual):
+def exclusion_reasons(shelfmark, b, locked, fresh, alias_keys, manual, no_test_manual):
     """Return (reasons this book can never be used, reasons it can never be a test book).
 
     Hard exclusions follow the decided scope and the user's rules: Latin only, handwritten only
@@ -117,6 +118,8 @@ def exclusion_reasons(shelfmark, b, locked, fresh, alias_keys, manual):
         no_test.append("known_alias")
     if any("rescribe" in (p or "").lower() for p in b["projects"]):
         no_test.append("rescribe_project")
+    if shelfmark in no_test_manual:
+        no_test.append(no_test_manual[shelfmark])  # registry/inputs/no_test_flags.tsv, decided by Shardul
     return hard, no_test
 
 
@@ -131,6 +134,7 @@ def main():
     fresh = {l.split("\t")[1] for l in read_list(INPUTS / "old_fresh_scored.tsv")}
     alias_keys = {norm_key(l.split("\t")[0]) for l in read_list(INPUTS / "aliases.tsv")}
     manual = {l.split("\t")[0]: l.split("\t")[1] for l in read_list(INPUTS / "manual_flags.tsv")}
+    no_test_manual = {l.split("\t")[0]: l.split("\t")[1] for l in read_list(INPUTS / "no_test_flags.tsv")}
     books = scan_catmus()
 
     collisions = collections.defaultdict(list)
@@ -140,7 +144,7 @@ def main():
 
     rows = []
     for s, b in sorted(books.items()):
-        hard, no_test = exclusion_reasons(s, b, locked, fresh, alias_keys, manual)
+        hard, no_test = exclusion_reasons(s, b, locked, fresh, alias_keys, manual, no_test_manual)
         rows.append({
             "shelfmark": s, "norm_key": norm_key(s), "lines": b["lines"], "chars": b["chars"],
             "non_latin_rows": b["non_latin_rows"], "files": b["files"], "hands": len(b["hands"]),
@@ -152,6 +156,9 @@ def main():
             "catmus_gen_split": top(b["gen_split"]),
             "hard_exclude": "|".join(hard), "no_test": "|".join(no_test),
             "eligible_train": int(not hard), "eligible_test": int(not hard and not no_test),
+            # ink = may supply lines to synthetic pages. Never a locked OCR-JIT test book (Shardul,
+            # 2026-12-01): its hand on our pages would contaminate that locked test for good.
+            "eligible_ink": int(not hard and s not in locked),
         })
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:

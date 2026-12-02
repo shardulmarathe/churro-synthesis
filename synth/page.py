@@ -53,12 +53,17 @@ OUTDIR = ROOT / "synth" / "out"
 def load_codex(shelfmark, regions=("MainZone",)):
     """Return the lines of one TRAIN codex in the given CATMuS zones as dicts (line_id, text, img).
 
-    Refuses any codex the split does not mark train. This is the single place that enforces
+    Refuses any codex the split does not mark train, and any codex the registry does not mark
+    eligible_ink (the 22 locked OCR-JIT test books). This is the single place that enforces
     "synthetic pages may use train-book ink only".
     """
     role = json.load(open(SPLIT))["role"].get(shelfmark)
     if role != "train":
         sys.exit(f"refusing ink from {shelfmark!r}: split role is {role!r}, not 'train'")
+    import csv
+    ink_ok = {r["shelfmark"]: r.get("eligible_ink") == "1" for r in csv.DictReader(open(ROOT / "registry" / "books.csv", encoding="utf-8"))}
+    if not ink_ok.get(shelfmark):
+        sys.exit(f"refusing ink from {shelfmark!r}: registry eligible_ink is not 1 (locked OCR-JIT test book or excluded)")
     out = []
     for f in sorted(glob.glob(str(RAW / "*" / "*.parquet"))):
         rel = str(Path(f).relative_to(RAW))
