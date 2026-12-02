@@ -1,0 +1,97 @@
+{
+ "method": "synth/blind_test.py: one-line strips, one real CATMuS strip (same codex, not on the page) vs one synthetic strip, same size and JPEG q92; A/B order random; key hidden until answered. Rater: Shardul (the project author).",
+ "round1_old_v6_pages": {
+  "date": "2026-12-01",
+  "generator": "legacy v6 (gen.py 6f749aae)",
+  "pairs": [
+   {
+    "pair": "pair_01",
+    "codex": "Saint-Omer, BM 716, Tome 7",
+    "page": "v6_saintomer_two_col",
+    "real": "A",
+    "answer": "A"
+   },
+   {
+    "pair": "pair_02",
+    "codex": "Saint-Omer, BM 716, Tome 7",
+    "page": "v6_saintomer_two_col",
+    "real": "A",
+    "answer": "A"
+   },
+   {
+    "pair": "pair_03",
+    "codex": "Saint-Omer, BM 716, Tome 7",
+    "page": "v6_saintomer_two_col",
+    "real": "B",
+    "answer": "B"
+   }
+  ],
+  "summary": {
+   "n": 3,
+   "correct": 3,
+   "wrong": 0,
+   "could_not_tell": 0
+  }
+ },
+ "round5_restart_generator": {
+  "date": "2026-12-01",
+  "generator": "synth/page.py at commit 139bd89, synth/out/poster_batch seed 7",
+  "pairs": [
+   {
+    "pair": "pair_01",
+    "codex": "Oxford, Christ Church Library, 341",
+    "page": "b7_12000_one_col",
+    "real": "B",
+    "answer": "A"
+   },
+   {
+    "pair": "pair_02",
+    "codex": "Oxford, Christ Church Library, 341",
+    "page": "b7_13000_one_col",
+    "real": "A",
+    "answer": "B"
+   },
+   {
+    "pair": "pair_03",
+    "codex": "Oxford, Christ Church Library, 341",
+    "page": "b7_13000_one_col",
+    "real": "B",
+    "answer": "A"
+   },
+   {
+    "pair": "pair_04",
+    "codex": "Paris, Mazarine, ms. 915",
+    "page": "b7_0000_two_col",
+    "real": "B",
+    "answer": "?"
+   },
+   {
+    "pair": "pair_05",
+    "codex": "Paris, Mazarine, ms. 915",
+    "page": "b7_0000_two_col",
+    "real": "A",
+    "answer": "?"
+   },
+   {
+    "pair": "pair_06",
+    "codex": "Paris, BnF, lat. 7720",
+    "page": "b7_10000_two_col",
+    "real": "A",
+    "answer": "A"
+   },
+   {
+    "pair": "pair_07",
+    "codex": "Paris, BnF, lat. 7720",
+    "page": "b7_10000_two_col",
+    "real": "A",
+    "answer": "A"
+   }
+  ],
+  "summary": {
+   "n": 7,
+   "correct": 2,
+   "wrong": 3,
+   "could_not_tell": 2
+  }
+ }
+}
