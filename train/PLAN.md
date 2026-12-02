@@ -74,3 +74,15 @@ Found by the GPU smoke test (4 eval items, predictions inspected, nothing scored
 - **Real test crops were checked by eye (20 random):** each shows its labelled line, and many also show
   clipped fragments of neighbouring lines, as tight ALTO crops do. The test is NOT filtered. Editing
   real ground truth after looking at it is not allowed.
+
+## run2 (2026-12-01, ~21:20, written BEFORE run2 results)
+**Why:** run1's synthetic pages had known generator flaws, listed in `docs/results/run1_summary.md`:
+region overlaps, polygon-fill specks, and dropped abbreviation marks. Those are fixed on `restart`
+(merge 15cae61), plus interlinear lines are now kept out of text columns.
+- **`synth2`:** the same 1,159 real lines + 40 NEW synthetic pages from the fixed generator
+  (`synth/out/batch2`, seeds 21–24, 10 pages each, 8 main hands).
+- **`real` rerun:** identical data, recipe, seed and GPU SKU to run1's `real`. Its difference from run1's `real`
+  estimates run-to-run noise (GPU nondeterminism), which run1 could not measure.
+- **`base`:** not rerun (no training, greedy decoding); run1's base stands.
+- Same test (368 lines / 2 books + 8 layout pages), metric and reporting rules as run1, including the 2-book
+  bootstrap caveat. The primary read is `synth2` vs both `real` runs, judged against the real-vs-real gap.
