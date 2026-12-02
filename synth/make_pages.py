@@ -5,7 +5,8 @@ Random(S * 100003 + i) picks:
 - a main hand from synth/hands.py eligible_hands (train only, colour, never a locked test book);
 - a layout kind (one_col / two_col / glossed) and its density (synth/make_layout.py);
 - a margin-note hand, which must be a different codex.
-synth/page.py then builds the page. Each page writes <out>/<name>.png, .json (answer key),
+synth/page.py then builds the page, and qa_failures() drops any page whose text blocks
+are under-filled; the slot is redrawn up to MAX_ATTEMPTS times. Each page writes <out>/<name>.png, .json (answer key),
 .xml (PAGE 2019) and .layout.json (the exact layout used), so any page can be rebuilt from its
 files alone. A batch summary goes to <out>/batch.json.
 
@@ -29,6 +30,27 @@ import page as PG  # noqa: E402
 
 KIND_WEIGHTS = {"one_col": 0.3, "two_col": 0.35, "glossed": 0.35}
 GLOSSED_MIN_LINES = 250   # a glossed page places ~190 lines; hands with fewer usable lines get no glossed pages
+
+
+MAX_ATTEMPTS = 4
+MIN_FILL = 0.90   # each main/gloss block must fill >= 90% of its rows (batch 1: a glossed page with one empty gloss column)
+
+
+def qa_failures(lay, rec):
+    """Return the reasons this page fails the page-quality gate (empty list = passes).
+
+    A main or gloss block that placed under MIN_FILL of its rows means the hand ran out of fitting
+    lines. The page would teach a half-empty layout that does not match its own plan, so it is
+    dropped and redrawn, never kept.
+    """
+    bad = []
+    for b in lay["blocks"]:
+        if b["role"] not in ("main", "gloss") or not b["rows"]:
+            continue
+        got = rec["regions"].get(b["id"], {}).get("n_lines", 0)
+        if got < MIN_FILL * len(b["rows"]):
+            bad.append(f"{b['id']} filled {got}/{len(b['rows'])} rows")
+    return bad
 
 
 def plan(i, seed, st, hands, notes, scans):
@@ -55,10 +77,19 @@ def main():
     hands, notes = HS.eligible_hands(st), HS.note_hands(st)
     scans = json.load(open(ROOT / "synth" / "layouts" / "saintomer_two_col.json"))["texture_scans"]
     summary = []
+    rejected = []
     for i in range(a.n):
         t = time.time()
-        name, lay, pseed = plan(i, a.seed, st, hands, notes, scans)
-        img, rec = PG.build(lay, pseed)
+        for attempt in range(MAX_ATTEMPTS):
+            name, lay, pseed = plan(i * 1000 + attempt, a.seed, st, hands, notes, scans)
+            img, rec = PG.build(lay, pseed)
+            bad = qa_failures(lay, rec)
+            if not bad:
+                break
+            rejected.append({"page": name, "hand": lay["main_codex"], "kind": lay["kind"], "why": bad})
+            print(json.dumps({"REJECTED": name, "why": bad}, ensure_ascii=False), flush=True)
+        else:
+            continue  # every attempt failed QA: no page for this slot, recorded in batch.json
         img, rec = PG.finish_page(img, rec, pseed)
         rec["page"] = name
         PG.save_page(img, rec, out, name)
@@ -69,7 +100,7 @@ def main():
         summary.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
     (out / "batch.json").write_text(json.dumps({"seed": a.seed, "n": a.n, "hands": hands, "note_hands": notes,
-                                                "pages": summary}, indent=1, ensure_ascii=False))
+                                                "pages": summary, "qa_rejected": rejected}, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -133,7 +133,16 @@ def extract(img):
     # darkest channel alone counted brown stains as ink and copied them as blocks (both 2026-12-01).
     dark = 1 - ratio.mean(axis=2)
     red = (ratio[..., 1] < 0.6) & (ratio[..., 2] - ratio[..., 1] > 0.3)
-    core = ((dark > 0.25) | red) & ~pad
+    strong = ((dark > 0.25) | red) & ~pad
+    # Hysteresis (2026-12-01): faint ink (>= 12% dark) is ink when it TOUCHES strong ink. A single
+    # 25% cut dropped the faint tails of strokes and attached abbreviation marks (seen on Munich
+    # CLM 13027 and BnF lat. 7720 line ends), so labels claimed marks the page showed only partly.
+    weak = (dark > 0.12) & ~pad
+    nw, lw = cv2.connectedComponents(weak.astype(np.uint8), connectivity=8)
+    keep = np.zeros(nw, bool)
+    keep[np.unique(lw[strong])] = True
+    keep[0] = False
+    core = keep[lw] | strong
     lab, n = ndi.label(core)
     if n == 0 or core.sum() < 200:
         return None
@@ -157,7 +166,10 @@ def extract(img):
         r8 = (np.clip(ratio, 0, 1) * 255).astype(np.uint8)
         ratio = cv2.inpaint(r8, hole, 5, cv2.INPAINT_TELEA).astype(np.float32) / 255
         ratio = np.minimum(ratio, 1.0)
-    prof = np.convolve(core.sum(1).astype(float), np.ones(3) / 3, "same")
+    # GOTCHA: x-height and band come from STRONG ink only. The hysteresis core includes faint fringes
+    # and inflated the measured x-height (Saint-Omer 37 -> 51 px), so most lines failed the size
+    # check and pages came out nearly empty (label test, 2026-12-01).
+    prof = np.convolve((core & strong).sum(1).astype(float), np.ones(3) / 3, "same")
     c = int(np.argmax(prof))
     on = prof > 0.45 * prof.max()
     t = c
@@ -178,14 +190,18 @@ def extract(img):
     # ...and before the crop's own rectangular border, which drew light boxes with straight edges
     yy, xx = np.mgrid[:h, :wd]
     w *= np.clip(np.minimum.reduce([yy, xx, h - 1 - yy, wd - 1 - xx]).astype(np.float32) / 8.0, 0, 1)
-    # the source page's own vertical bounding rules appear as faint marks at the crop's left/right
-    # edge (seen as "|" before lines on 2026-12-01). Faint ink in the outer 4% is not transferred;
-    # letters (dark > 0.40) never are masked, so no label character can be erased here.
-    e = max(2, int(0.04 * wd))
-    faint = dark < 0.40
-    for sl in (np.s_[:, :e], np.s_[:, -e:]):
-        w[sl][faint[sl]] = 0
-        core[sl][faint[sl]] = False
+    # GOTCHA: the source page's own vertical bounding rules ("|" at line ends) are removed by SHAPE,
+    # meaning components at least 65% of the crop tall and at most 0.25 x-height wide. The earlier
+    # rule (drop faint ink in the outer 4% of the crop) also erased faint parts of first and last
+    # letters, a label error (2026-12-01).
+    lab3, n3 = ndi.label(core)
+    for i, sl in enumerate(ndi.find_objects(lab3), 1):
+        if sl is not None and (sl[0].stop - sl[0].start) >= 0.65 * h and (sl[1].stop - sl[1].start) <= max(2, 0.25 * xh):
+            comp = lab3[sl] == i
+            core[sl][comp] = False
+            w[sl][comp] = 0
+    if not core.any():
+        return None  # every component was removed as neighbour fragment / rule: no ink left to place
     w = np.maximum(w, core.astype(np.float32))
     # GOTCHA: only the ink and a 2 px fringe are copied from the source (full at <=2 px, gone at
     # 3.5 px). The wide shadow is NOT copied; build() recreates it page-wide from the codex's
@@ -197,7 +213,38 @@ def extract(img):
     f = f * f * (3 - 2 * f)
     ratio = 1 - (1 - ratio) * f[..., None]
     w = np.maximum(w * (f > 0), core.astype(np.float32))
-    return {"ratio": ratio, "w": w, "core": core, "xh": xh, "band": (t, b + 1)}
+    # Faint-ink audit: ink that is visibly there (>= 12% darker than paper) but would NOT be copied,
+    # because it lies outside the transfer zone. Neighbour-line fragments we removed on purpose,
+    # and the 6 px next to the polygon edge, are excluded. If this ink belongs to the line, e.g. a
+    # faint abbreviation stroke, the label claims a mark the page will not show. prepare() rejects
+    # such lines. Show-through specks are caught the same way.
+    faint = (dark > 0.12) & ~cv2.dilate(pad.astype(np.uint8), np.ones((13, 13), np.uint8)).astype(bool)
+    faint &= ~cv2.dilate(dropped.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+    lost = faint & (w < 0.05)
+    nl, ll, st, _ = cv2.connectedComponentsWithStats(lost.astype(np.uint8))
+    # a lost component counts when it is mark-sized (>= 15 px, about the smallest abbreviation dot at
+    # x-height 25-45) and visibly inked (peak >= 20% dark), and it sits in the line's own band. Paper
+    # grain specks (the Saint-Omer false alarms) are smaller and fainter.
+    # Excluded, after inspecting flagged lines on Saint-Omer, Mazarine 915 and Egerton 3031 (2026-12-01):
+    # - thin horizontal slivers (height <= 4 px, at least 3x wider than tall): pieces of the ruling;
+    # - components touching the polygon fill or the crop edge: tips of neighbouring lines' letters;
+    # - weak texture (mean darkness < 0.16): parchment grain.
+    near_edge = cv2.dilate((pad | np.pad(np.ones((h - 2, wd - 2), bool), 1, constant_values=False) == 0).astype(np.uint8),
+                           np.ones((5, 5), np.uint8)).astype(bool)
+    big = []
+    for i in range(1, nl):
+        x_, y_, w_, h_, a_ = st[i]
+        m = ll == i
+        if a_ < 15 or dark[m].max() < 0.20 or dark[m].mean() < 0.16:
+            continue
+        if h_ <= 4 and w_ >= 3 * h_:
+            continue
+        if (m & near_edge).any():
+            continue
+        if t - 0.8 * xh <= y_ + h_ / 2 <= b + 0.5 * xh:
+            big.append(i)
+    return {"ratio": ratio, "w": w, "core": core, "xh": xh, "band": (t, b + 1),
+            "lost_faint": len(big), "lost_faint_px": int(sum(st[i, cv2.CC_STAT_AREA] for i in big))}
 
 
 def extra_writing(core, band, xh):
@@ -839,6 +886,13 @@ def build(layout, seed):
     # Saint-Omer: crops (168,155,127) vs 4 IIIF rectos (158-162,144-150,111-121), RGB. The layout
     # carries the measured per-channel factor (BGR), so the leaf matches the real scans.
     base = base * np.array(lay.get("paper_calibration_bgr", [1.0, 1.0, 1.0]), np.float32)
+    # per-page parchment tone (Shardul, 2026-12-01: "various different colours"). warmth moves along
+    # cream <-> brown (blue down, red slightly up); tone darkens or lightens the whole leaf; grey pulls
+    # toward neutral. The ranges keep every leaf a plausible parchment colour, never white or tinted.
+    warmth, tone, grey = rng.uniform(-1, 1), rng.uniform(0.90, 1.05), rng.uniform(0, 0.25)
+    tint = np.array([1 - 0.07 * warmth, 1 - 0.015 * warmth, 1 + 0.03 * warmth], np.float32) * tone
+    base = np.clip(base * tint, 0, 255)
+    base = (1 - grey) * base + grey * base.mean()
     cfg = {"halo_gain": lay.get("halo_gain", 1.00), "grain_gain": lay.get("grain_gain", 1.15),
            "chips_per_1k": lay.get("chips_per_1k", 0.03), "edge_tone": lay.get("edge_tone", 0.15)}
     H, W = lay["size"][1], lay["size"][0]
@@ -864,13 +918,18 @@ def build(layout, seed):
         Returns (pool list, counts). Blocks take the first pool line that fits and REMOVE it, so a
         line too wide or narrow for one block stays available to the others, and is never used twice.
         """
-        pool, cnt = [], {"no_ink": 0, "extra_writing": 0}
+        pool, cnt = [], {"no_ink": 0, "extra_writing": 0, "lost_faint_ink": 0}
         for l in lines:
             e = extract(l["img"])
             if e is None:
                 cnt["no_ink"] += 1
             elif extra_writing(e["core"], e["band"], e["xh"]):
                 cnt["extra_writing"] += 1
+            elif e["lost_faint"] > 0:
+                # GOTCHA: a separate faint mark in the line's band would not be copied, so the label
+                # could claim it. Rejected outright. The probe still has false positives (ruling bits,
+                # stains), but losing a good line costs only volume, while keeping a bad one costs a wrong label.
+                cnt["lost_faint_ink"] += 1
             else:
                 c = np.where(e["core"].any(0))[0]
                 pool.append({"l": l, "e": e, "w": int(c[-1] + 1 - c[0])})
@@ -887,7 +946,8 @@ def build(layout, seed):
         notes_src = load_codex(lay["note_codex"], regions=("MarginTextZone",))
         rng.shuffle(notes_src)
         pools["note"], counts["note"] = prepare(notes_src)
-    rec = {"page": lay["name"], "generator": "synth/page.py", "seed": seed, "layout": lay["name"],
+    paper_tone = {"warmth": round(warmth, 3), "tone": round(tone, 3), "grey": round(grey, 3)}
+    rec = {"page": lay["name"], "generator": "synth/page.py", "seed": seed, "layout": lay["name"], "paper_tone": paper_tone,
            "layout_source": lay["source"], "main_codex": shelf, "note_codex": lay.get("note_codex"),
            "size": [W, H], "recto": recto, "paper_rgb": [round(float(v), 1) for v in base],
            "regions": {}, "region_order": [], "links": [], "lines": [],

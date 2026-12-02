@@ -1,0 +1,9 @@
+{"id": "A-001", "pred": "In principio erat uerbum et uerbum erat apud deum", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "A-002", "pred": "Et deus erat uerbum", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "A-003", "pred": "Hic liber constat ex quaternionibus", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "B-001", "pred": "Dominus regit me et nihil mihi deerit", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "B-002", "pred": "In loco pascue ibi me collocauit", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "B-003", "pred": "Super aquam refectionis educauit me", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "C-001", "pred": "Qui conuertit mare in aridam", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "C-002", "pred": "Et diuisi sunt aque", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}
+{"id": "C-003", "pred": "Gloria patri sancto", "gpu": "NVIDIA H100 80GB HBM3", "finish": "stop"}

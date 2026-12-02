@@ -10,7 +10,7 @@ All kinds can carry a running head (top centre) and a page number (top outer cor
 codex has real RunningTitleZone / NumberingZone lines, plus outer-margin notes from a second hand.
 
 Density varies per page from the seeded rng: line pitch 2.0-2.6 x-height, margins, leaf aspect,
-and about 15% of pages ending partway down (a chapter end). Layouts are written for a recto;
+and about 10% of pages ending partway down (a chapter end, at least 40% filled). Layouts are written for a recto;
 page.build() shifts them for a verso.
 
 Inputs: hand statistics from synth/hands.py (cached), or a fresh measurement for the CLI.
@@ -60,8 +60,8 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name):
     has_num = hand.get("numbering", 0) >= 3 and rng.random() < 0.7
     Y0 = top * H + (1.3 * pitch if has_head or has_num else 0)
     Y1 = (1 - bottom) * H
-    if rng.random() < 0.15:  # chapter end: text stops partway down the page
-        Y1 = Y0 + rng.uniform(0.35, 0.8) * (Y1 - Y0)
+    if rng.random() < 0.10:  # chapter end: text stops partway down. Capped at 1 in 10 and >= 40% of the
+        Y1 = Y0 + rng.uniform(0.40, 0.8) * (Y1 - Y0)  # text block after batch 1 showed near-empty pages
     xs, x = [], inner * W
     for w in cols:
         xs.append((round(x, 1), round(x + w, 1)))
@@ -98,6 +98,10 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name):
         "texture_scans": texture_scans, "texture_scale": 1.0,
         "texture_source": "blank-margin grime from Saint-Omer 716 IIIF scans (train codex; paper only, no ink)",
         "mottle_std": 8.0, "blocks": blocks,
+        # BORROWED: the per-channel factor measured on Saint-Omer 716 (CATMuS crops vs 4 library scans).
+        # CATMuS crops of other codices look similarly light, but this was not measured per codex.
+        "paper_calibration_bgr": [0.906, 0.945, 0.954],
+        "paper_calibration_source": "borrowed from Saint-Omer 716 IIIF calibration (2026-12-01); not measured for this codex",
     }
     if note_hand and rng.random() < 0.75:
         nx0 = tx1 + 1.0 * gap
