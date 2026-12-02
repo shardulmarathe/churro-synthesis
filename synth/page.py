@@ -77,7 +77,7 @@ def load_codex(shelfmark, regions=("MainZone",), line_types=None):
             if r["shelfmark"] == shelfmark and r["region"] in regions and r["language"] == "Latin" \
                     and (line_types is None or r["line_type"] in line_types):
                 img = cv2.imdecode(np.frombuffer(r["im"]["bytes"], np.uint8), cv2.IMREAD_COLOR)
-                out.append({"line_id": f"{rel}#{i}", "text": r["text"], "img": img})
+                out.append({"line_id": f"{rel}#{i}", "text": r["text"], "img": img, "line_type": r["line_type"]})
     return out
 
 
@@ -954,6 +954,10 @@ def build(layout, seed):
     lay = layout if isinstance(layout, dict) else json.load(open(layout))
     shelf = lay["main_codex"]
     src = load_codex(shelf, line_types=lay.get("main_line_types"))  # only glossed_real layouts set this
+    # GOTCHA: CATMuS files some interlinear glosses under MainZone (2026-12-01: Le Havre 6, BnF lat. 17226 3,
+    # Saint-Omer 1 among the eligible hands). Placed in a text column they would be labelled role "main".
+    # HeadingLine (rubrics/headings in the column) is legitimate main text and stays.
+    src = [l for l in src if not (l.get("line_type") or "").startswith("InterlinearLine")]
     rng.shuffle(src)
     needed = {b["codex"] for b in (lay.get("blocks") or [])}
     # "gloss" = this codex's own MarginTextZone lines: its real commentary, for glossed_real layouts.

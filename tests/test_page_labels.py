@@ -43,6 +43,16 @@ import shutil
 import subprocess
 
 
+_LT = {}
+
+
+def line_type_of(f, row):
+    """CATMuS line_type of one source row (cached per parquet file)."""
+    if f not in _LT:
+        _LT[f] = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["line_type"]).column("line_type").to_pylist()
+    return _LT[f][row] or ""
+
+
 def check(layout, seed):
     """Build one page from `layout` (a file name in synth/layouts or a layout dict), then run every
     check; raise AssertionError on the first failure. Returns the page record for kind-specific checks."""
@@ -60,6 +70,9 @@ def check(layout, seed):
         if l["label_rule"] == "exact_source_text":
             assert l["text"] == texts[f][int(row)], f"whole-line label drifted for {l['line_id']}"
         assert role.get(l["shelfmark"]) == "train", f"non-train ink: {l['shelfmark']}"
+        if l["role"] in ("main", "gloss") and l.get("catmus_zone", "MainZone") == "MainZone":
+            lt = line_type_of(f, int(row))
+            assert not lt.startswith("InterlinearLine"), f"interlinear line placed as {l['role']}: {l['line_id']}"
     ids = [l["line_id"] for l in rec["lines"]]
     # No ink placed twice (Shardul, 2026-12-01): a line may appear as several pieces cut at verified
     # spaces (margin notes use cut: True), so (line_id, char_span) must be unique, and the pieces of
