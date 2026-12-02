@@ -90,6 +90,36 @@ def pad_mask(img):
     return cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
 
 
+def fill_mask(img):
+    """pad_mask() plus the CATMuS polygon fill that does NOT touch the crop border, grown 3 px.
+
+    extract() uses this so interior fill is never copied as ink. A near-black (<= 18) component
+    away from the border is fill when it is solid synthetic black: >= 20 px, >= 3 px tall, and
+    >= 20% of it at max channel <= 4. Polygon fill is pure black before JPEG; scanned ink is not.
+    On 1,278 such components in 60 Saint-Omer 716 lines (real ink that dark), the largest share
+    was 0.056; fill in Sang. 863 is mostly > 0.8.
+    GOTCHA: 1-2 px tall runs (the polygon-edge hairlines crossing DivaHisDB crops) are NOT masked.
+    A first version masked them; the 7 px dilation then cut through every ascender the hairline
+    crossed, and the cut-off tops were removed as "neighbour fragments" (Sang. 863 'd', 'b', 'l',
+    2026-12-01). The hairline stays copied, as reported. Components under 20 px are not masked
+    either: Saint-Omer's strokes hold 5-9 px blobs that are 20-40% pure black.
+    Only extract() uses this; paper_bank() and shadow_profile() keep pad_mask() (their ink tests
+    already reject fill), so pages built from fill-free crops are unchanged.
+    """
+    mx = img.max(axis=2)
+    lab, _ = ndi.label(mx <= 18)
+    border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+    m = np.isin(lab, list(border)) if border else np.zeros(mx.shape, bool)
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        if sl is None or i in border:
+            continue
+        comp = lab[sl] == i
+        a = int(comp.sum())
+        if a >= 20 and (sl[0].stop - sl[0].start) >= 3 and (mx[sl][comp] <= 4).mean() >= 0.2:
+            m[sl] |= comp
+    return cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+
+
 def far_paper(f, pad, dist=16):
     """Median colour of paper more than `dist` px from any ink and outside the polygon fill.
 
@@ -122,7 +152,7 @@ def extract(img):
     reach the page.
     """
     h, wd = img.shape[:2]
-    pad = pad_mask(img)
+    pad = fill_mask(img)  # border pad AND interior polygon fill (fixes-1: black ticks on Sang. 863 pages)
     f = img.astype(np.float32)
     med = np.median(f[~pad], axis=0) if (~pad).any() else np.array([200, 200, 200], np.float32)
     f2 = f.copy()
@@ -153,17 +183,64 @@ def extract(img):
     if n == 0 or core.sum() < 200:
         return None
     padg = cv2.dilate(pad.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
-    dropped = np.zeros_like(core)
+
+    def band_of(m):
+        """(top, bottom) rows of the x-height band: the run around the densest row above 45% of its density."""
+        prof = np.convolve(m.sum(1).astype(float), np.ones(3) / 3, "same")
+        c = int(np.argmax(prof))
+        on = prof > 0.45 * prof.max()
+        t_, b_ = c, c
+        while t_ > 0 and on[t_ - 1]:
+            t_ -= 1
+        while b_ < h - 1 and on[b_ + 1]:
+            b_ += 1
+        return t_, b_
+
+    def mark_like(y0, y1, x0, x1, area, t_, b_, xh_, cols, writing_only):
+        """True for a component that may be a mark of THIS line: mark-sized, over its letters, near its band.
+
+        Window: within 1.5 x-heights above the x-band or 1.0 below it, columns within 0.5 x-height of
+        this line's own letters, area <= 1.5 x-height^2. Thin strips along the crop's outer row
+        (polygon-edge shadow) never count. writing_only=True also excludes specks (the lost_marks
+        metric); the keep rule passes False, so i-dots and small marks are kept too.
+        """
+        pad_x = int(round(0.5 * xh_))
+        over = cols[max(0, x0 - pad_x):x1 + pad_x].any()
+        near = (t_ - y1) <= 1.5 * xh_ and (y0 - (b_ + 1)) <= 1.0 * xh_
+        tiny = area < 0.05 * xh_ * xh_ or (y1 - y0) < 0.2 * xh_
+        edge_strip = (y0 == 0 or y1 == h) and (y1 - y0) < 0.35 * xh_
+        return area <= 1.5 * xh_ * xh_ and over and near and not edge_strip and not (writing_only and tiny)
+
+    frags = []
     for i, sl in enumerate(ndi.find_objects(lab), 1):
         comp = lab[sl] == i
         y0, y1 = sl[0].start, sl[0].stop
         cy = (np.nonzero(comp)[0].mean() + y0)
         touches = y0 == 0 or y1 == h or padg[sl][comp].any()
         if touches and (cy < 0.22 * h or cy > 0.78 * h):
-            core[sl][comp] = False
-            dropped[sl][comp] = True
+            frags.append((sl, comp))
         elif comp.sum() < 6:
             core[sl][comp] = False  # specks: dust, not writing
+    # GOTCHA (fixes-1, Shardul's option c): a "neighbour fragment" that is mark-like is KEPT as ink.
+    # The rule above also removed this line's own abbreviation marks wherever a tight polygon hugs
+    # them (Sang. 863: macrons over moru, illa, neu, regu, 'qr' suspensions, about 59% of lines), so
+    # labels claimed marks the page did not show. Kept fragments of the neighbouring line show as
+    # clipped stroke tips, as in real CATMuS crops. Only larger edge-hugging pieces are removed.
+    letters = core.copy()
+    for sl, comp in frags:
+        letters[sl][comp] = False
+    t0, b0 = band_of(letters & strong) if (letters & strong).any() else band_of(core & strong)
+    xh0 = b0 + 1 - t0
+    cols0 = letters.any(0)
+    dropped = np.zeros_like(core)
+    dropped_boxes = []   # (y0, y1, x0, x1, area) of each neighbour-fragment removal, for lost_marks below
+    for sl, comp in frags:
+        y0, y1, x0, x1, area = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop, int(comp.sum())
+        if mark_like(y0, y1, x0, x1, area, t0, b0, xh0, cols0, writing_only=False):
+            continue
+        core[sl][comp] = False
+        dropped[sl][comp] = True
+        dropped_boxes.append((y0, y1, x0, x1, area))
     if dropped.any():
         # GOTCHA: removing a neighbour-line fragment's ink is not enough. Its shadow stayed in the
         # ratio and showed as a dark notch (under "Regnauit", 2026-12-01). Inpaint the ratio there
@@ -175,16 +252,13 @@ def extract(img):
     # GOTCHA: x-height and band come from STRONG ink only. The hysteresis core includes faint fringes
     # and inflated the measured x-height (Saint-Omer 37 -> 51 px), so most lines failed the size
     # check and pages came out nearly empty (label test, 2026-12-01).
-    prof = np.convolve((core & strong).sum(1).astype(float), np.ones(3) / 3, "same")
-    c = int(np.argmax(prof))
-    on = prof > 0.45 * prof.max()
-    t = c
-    while t > 0 and on[t - 1]:
-        t -= 1
-    b = c
-    while b < h - 1 and on[b + 1]:
-        b += 1
+    t, b = band_of(core & strong)
     xh = b + 1 - t
+    # lost_marks: removed components that still look like this line's marks against the FINAL band
+    # (writing-sized only). prepare() rejects a line with any, and the label test asserts none was
+    # placed. It is ~0 by construction; it guards against the final band moving away from t0/b0.
+    kept_cols = core.any(0)
+    lost_marks = [bx for bx in dropped_boxes if mark_like(*bx, t, b, xh, kept_cols, writing_only=True)]
     # transfer zone: ink plus ~0.6 x-height around it (where the measured shadow lives), feathered
     r = max(6, int(round(0.6 * xh)))
     zone = cv2.dilate(core.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
@@ -250,7 +324,8 @@ def extract(img):
         if t - 0.8 * xh <= y_ + h_ / 2 <= b + 0.5 * xh:
             big.append(i)
     return {"ratio": ratio, "w": w, "core": core, "xh": xh, "band": (t, b + 1),
-            "lost_faint": len(big), "lost_faint_px": int(sum(st[i, cv2.CC_STAT_AREA] for i in big))}
+            "lost_faint": len(big), "lost_faint_px": int(sum(st[i, cv2.CC_STAT_AREA] for i in big)),
+            "lost_marks": len(lost_marks), "lost_mark_boxes": lost_marks}
 
 
 def extra_writing(core, band, xh):
@@ -944,6 +1019,8 @@ def build(layout, seed):
                 # could claim it. Rejected outright. The probe still has false positives (ruling bits,
                 # stains), but losing a good line costs only volume, while keeping a bad one costs a wrong label.
                 cnt["lost_faint_ink"] += 1
+            elif e["lost_marks"] > 0:
+                cnt["lost_marks"] = cnt.get("lost_marks", 0) + 1   # a removed piece may be a mark the label needs
             else:
                 c = np.where(e["core"].any(0))[0]
                 pool.append({"l": l, "e": e, "w": int(c[-1] + 1 - c[0])})
@@ -974,14 +1051,34 @@ def build(layout, seed):
         if not lay.get("blocks") else draw_block_ruling(P, blocks, rng)
     reading = 0
 
-    def place(e2, x0, x1, base_y, align="left"):
-        """Put a sliced/scaled ink map on the page, aligned in [x0, x1] (left/center/right); return its box."""
-        nonlocal P
+    def geometry(e2, x0, x1, base_y, align):
+        """Where place() will put e2: (top, left, ink box). Pure arithmetic, nothing is drawn.
+
+        fill() uses the box to refuse a line that would run into an existing region before any
+        ink or rng draw happens; place() uses the same numbers, so planned and placed boxes match.
+        """
         c = np.where(e2["core"].any(0))[0]
         ink_w = c[-1] + 1 - c[0]
         x_left = {"left": x0, "center": (x0 + x1 - ink_w) / 2, "right": x1 - ink_w}[align]
         top = int(round(base_y - e2["band"][1]))
         left = int(round(x_left - c[0]))
+        ys, xs = np.nonzero(e2["core"])
+        return top, left, [int(left + xs.min()), int(top + ys.min()), int(left + xs.max() + 1), int(top + ys.max() + 1)]
+
+    def clear(box, gap):
+        """True when box, grown by gap px on every side, meets no region already recorded on the page."""
+        g = {"_new": {"box": [box[0] - gap, box[1] - gap, box[2] + gap, box[3] + gap]}}
+        return not any(region_overlaps(dict(g, r=r)) for r in rec["regions"].values())
+
+    def union(placed, box):
+        """Bounding box of `box` and the boxes of the line records already placed in this block."""
+        bs = [p["box"] for p in placed] + [box]
+        return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+
+    def place(e2, x0, x1, base_y, align="left"):
+        """Put a sliced/scaled ink map on the page, aligned in [x0, x1] (left/center/right); return its box."""
+        nonlocal P
+        top, left, _ = geometry(e2, x0, x1, base_y, align)
         h, w = e2["w"].shape
         ya, xa, yb, xb = max(0, top), max(0, left), min(H, top + h), min(W, left + w)
         if yb <= ya or xb <= xa:
@@ -1027,20 +1124,53 @@ def build(layout, seed):
         out, pending, n_short = [], [], 0
         pool = pools[block["codex"]]
         bw = x1 - x0
+        gap = 0.5 * block["xh"]
+        fresh_i = None   # pool index of a candidate none of whose pieces is placed yet
         for base_y in rows:
-            if not pending:
-                for i, c in enumerate(pool):
-                    f = fits(block, c, bw, n_short, len(out))
-                    if f:
-                        pool.pop(i)
-                        s, pieces = f
-                        pending = [(c, s, pc) for pc in pieces]
-                        break
-            if not pending:
-                return out
-            c, s, (label, span, px0, px1) = pending.pop(0)
+            skip = set()
+            e2, exhausted = None, False
+            while True:
+                if not pending:
+                    for i, c in enumerate(pool):
+                        if id(c) in skip:
+                            continue
+                        f = fits(block, c, bw, n_short, len(out))
+                        if f:
+                            pool.pop(i)
+                            s, pieces = f
+                            pending = [(c, s, pc) for pc in pieces]
+                            fresh_i = i
+                            break
+                if not pending:
+                    exhausted = True
+                    break
+                c, s, (label, span, px0, px1) = pending[0]
+                e2 = slice_scale(c["e"], px0, px1, s)
+                # GOTCHA (fixes-1): a line whose ink box would run into an existing region (running
+                # head, page number, another block or note), grown by 0.5 x-height, is refused here,
+                # BEFORE any ink or rng draw. Tall ascenders under a running head and an upscaled
+                # page-number crop overlapped main/gloss blocks on 5 of 52 pages (poster_batch).
+                # GOTCHA: test the block's region box AFTER this line (the union with the lines already
+                # placed), not the line alone. A region is the bounding box of its lines, so a top-left
+                # line plus a long lower line spanned a corner under the running head that no single
+                # line touched (test_two_col, Nero E VI, 2026-12-01).
+                if e2["core"].any() and not clear(union(out, geometry(e2, x0, x1, base_y, block.get("align", "left"))[2]), gap):
+                    e2 = None
+                    if fresh_i is not None:     # untouched candidate: back into the pool, try the next
+                        pool.insert(fresh_i, c)
+                        skip.add(id(c))
+                        pending, fresh_i = [], None
+                        continue
+                    pending.pop(0)              # a later piece of a cut line: leave this row empty
+                    break
+                pending.pop(0)
+                fresh_i = None
+                break
+            if e2 is None:
+                if exhausted and not skip:
+                    return out          # pool has nothing that fits this block at all
+                continue                # every fitting line collides at this row: try the next row
             l, e = c["l"], c["e"]
-            e2 = slice_scale(e, px0, px1, s)
             if not e2["core"].any():
                 continue
             box = place(e2, x0, x1, base_y, block.get("align", "left"))
@@ -1078,7 +1208,6 @@ def build(layout, seed):
     if slot and "note" in pools:
         mains = [r for r in rec["lines"] if r["role"] == "main"]
         x0, x1 = (slot["x0"], slot["x1"]) if recto else (W - slot["x1"], W - slot["x0"])
-        used_y = []
         for k in range(int(rng.randint(1, 4))):
             if not mains:
                 break
@@ -1086,13 +1215,19 @@ def build(layout, seed):
             y0 = anchor["baseline_y"]
             nrows = rng.randint(1, 3)
             rows = [y0 + i * slot["pitch"] for i in range(nrows)]
-            if any(abs(y0 - u) < (nrows + 2) * slot["pitch"] for u in used_y) or rows[-1] > H * 0.9:
+            # GOTCHA (fixes-1): the old test |y0 - u| < (nrows + 2) * pitch used only the NEW note's
+            # row count, so a 1-row note 3.2 pitches under a 3-row note was accepted and their boxes
+            # overlapped by 15 px. Now the note's planned extent (its rows, 2 x-heights above the first
+            # baseline, 1 below the last, plus the 0.5 x-height gap) must meet no existing region;
+            # fill() then checks every line's real box, which catches crops taller than that margin.
+            sx = slot["xh"]
+            extent = [x0, rows[0] - 2.0 * sx, x1, rows[-1] + 1.0 * sx]
+            if rows[-1] > H * 0.9 or not clear(extent, 0.5 * sx):
                 continue
             nb = {"id": f"note_{k}", "role": "note", "codex": "note", "xh": slot["xh"],
                   "scale_range": slot.get("scale_range", [0.4, 1.6]), "fill_min": 0.0, "cut": True}
             placed = fill(nb, rows, x0, x1)
             if placed:
-                used_y.append(y0)
                 region(nb["id"], "note", placed, {"anchor_line_reading_index": anchor["reading_index"]})
                 rec["links"].append({"type": "note_to_line", "from": nb["id"], "to_reading_index": anchor["reading_index"],
                                      "to_region": anchor["region"]})
@@ -1195,6 +1330,23 @@ def finish_page(img, rec, seed):
     rec["leaf_offset"] = [dx, dy]
     rec["size"] = [img.shape[1], img.shape[0]]
     return img, rec
+
+
+def region_overlaps(regions):
+    """Return the (id, id) pairs of a page record's regions whose boxes intersect (area > 0).
+
+    The single definition of "regions overlap": tests/test_page_labels.py asserts it is empty and
+    make_pages.qa_failures() rejects a page when it is not, so the gate and the test cannot
+    disagree. Overlapping regions make the reading order and region labels ambiguous.
+    """
+    rs = list(regions.items())
+    out = []
+    for i, (a, ra) in enumerate(rs):
+        for b, rb in rs[i + 1:]:
+            A, B = ra["box"], rb["box"]
+            if max(0, min(A[2], B[2]) - max(A[0], B[0])) * max(0, min(A[3], B[3]) - max(A[1], B[1])) > 0:
+                out.append((a, b))
+    return out
 
 
 def save_page(img, rec, outdir, name):

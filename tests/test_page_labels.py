@@ -4,18 +4,24 @@ The whole pipeline is worthless if a page's answer key drifts from its ink, so t
 directly. It builds one Saint-Omer page with synth.page.build() and verifies:
 - every placed line's label is byte-identical to its source CATMuS row text (L2 = exact source);
 - every line comes from a codex split.json marks train;
-- no line is used twice on the page;
+- no ink is placed twice: (line_id, char_span) is unique, and pieces of one line (cut at verified
+  spaces, as margin notes may be) have pairwise non-overlapping char_spans and crop_px ranges;
 - every ink spot (a blemish) is at least 12 px from all placed ink, so no letter is touched;
+- no placed line had a mark-like piece removed by extract() (lost_marks == 0);
 - on block layouts: every region in the reading order exactly once, reading indices contiguous,
   note links point at real main lines, and no two region boxes overlap;
 - the PAGE XML export validates against schema/pagecontent_2019-07-15.xsd (when xmllint exists).
 Covers the two fixed layouts plus one generated layout of each kind (one_col, two_col, glossed),
+(maz915_glossed.json is a fixed regression fixture for label correctness, not fill: Mazarine 915 is
+still train + eligible_ink but no longer a generated-page hand since fixes-1),
 and one glossed_real page, whose gloss lines must be that same book's MarginTextZone rows and
 whose main lines must be its MainZone DefaultLine rows (read back from the source parquet).
+First, check_fill_mask() checks on two known source lines that interior polygon fill is not copied as
+ink while real near-black ink is kept.
 
 Run: ./.venv/bin/python -I tests/test_page_labels.py   (exit 0 = all checks passed)
-Needs data/raw/catmus_medieval and split/split.json, CPU only, about 9 min (8:45 on 2026-12-01 with the
-glossed_real page from Bamberg, a 7,000 px wide leaf; plus a one-off gloss_stats measurement if uncached).
+Needs data/raw/catmus_medieval and split/split.json, CPU only, about 5 min (4:42 on 2026-12-01, fixes-1 final;
+plus a one-off gloss_stats measurement when synth/out/gloss_stats.json is out of date).
 """
 
 import json
@@ -55,7 +61,21 @@ def check(layout, seed):
             assert l["text"] == texts[f][int(row)], f"whole-line label drifted for {l['line_id']}"
         assert role.get(l["shelfmark"]) == "train", f"non-train ink: {l['shelfmark']}"
     ids = [l["line_id"] for l in rec["lines"]]
-    assert len(ids) == len(set(ids)), "a source line was placed twice"
+    # No ink placed twice (Shardul, 2026-12-01): a line may appear as several pieces cut at verified
+    # spaces (margin notes use cut: True), so (line_id, char_span) must be unique, and the pieces of
+    # one line_id must have pairwise non-overlapping char spans AND crop_px column ranges.
+    keys = [(l["line_id"], tuple(l["char_span"])) for l in rec["lines"]]
+    assert len(keys) == len(set(keys)), "a source line piece was placed twice"
+    by_line = {}
+    for l in rec["lines"]:
+        by_line.setdefault(l["line_id"], []).append(l)
+    for lid, ps in by_line.items():
+        for i, a in enumerate(ps):
+            for b in ps[i + 1:]:
+                assert a["char_span"][1] <= b["char_span"][0] or b["char_span"][1] <= a["char_span"][0], \
+                    f"overlapping char spans placed from {lid}"
+                assert a["crop_px"][1] <= b["crop_px"][0] or b["crop_px"][1] <= a["crop_px"][0], \
+                    f"overlapping crop columns placed from {lid}"
     assert len(ids) > 0, "page has no lines"
     # rebuild the placed ink from each line's SOURCE crop, not from dark page pixels: an ink spot is
     # itself dark, so a darkness mask would measure the spot's distance to itself (first run,
@@ -65,6 +85,8 @@ def check(layout, seed):
         f, row = l["line_id"].split("#")
         im = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["im"]).column("im")[int(row)].as_py()
         e = PG.extract(cv2.imdecode(np.frombuffer(im["bytes"], np.uint8), cv2.IMREAD_COLOR))
+        # fixes-1: extract() must not have removed a mark-like piece of this line (the label may need it)
+        assert e["lost_marks"] == 0, f"line {l['line_id']} placed with {e['lost_marks']} removed mark-like piece(s)"
         px0, px1 = l.get("crop_px", [0, e["core"].shape[1]])
         e = PG.slice_scale(e, px0, px1, l.get("scale", 1.0))   # rebuild exactly what was placed (gloss is scaled)
         ys, xs = np.nonzero(e["core"])
@@ -87,13 +109,10 @@ def check(layout, seed):
         by_idx = {l["reading_index"]: l for l in rec["lines"]}
         for lk in rec["links"]:
             assert lk["from"] in rec["regions"] and by_idx[lk["to_reading_index"]]["role"] == "main", f"bad link {lk}"
-        # region boxes of different roles must not overlap (gloss over text = unreadable page)
-        rs = list(rec["regions"].items())
-        for i, (a, ra) in enumerate(rs):
-            for b, rb in rs[i + 1:]:
-                A, B = ra["box"], rb["box"]
-                inter = max(0, min(A[2], B[2]) - max(A[0], B[0])) * max(0, min(A[3], B[3]) - max(A[1], B[1]))
-                assert inter == 0, f"regions {a} and {b} overlap"
+        # no two region boxes may overlap (gloss over text = unreadable page). Same function as the
+        # QA gate in make_pages.qa_failures(), so the two cannot disagree.
+        bad = PG.region_overlaps(rec["regions"])
+        assert not bad, f"regions {bad[0][0]} and {bad[0][1]} overlap"
     # PAGE XML must validate against the pinned 2019 schema (xmllint ships with macOS and most Linux)
     xml = ROOT / "synth" / "out" / "_test_page.xml"
     xml.parent.mkdir(parents=True, exist_ok=True)
@@ -134,10 +153,35 @@ def check_real_gloss(rec):
           f"MarginTextZone, all from {rec['main_codex']}")
 
 
+def source_crop(line_id):
+    """Decode one CATMuS line crop from data/raw by its line_id (for the fill_mask checks)."""
+    f, row = line_id.split("#")
+    im = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["im"]).column("im")[int(row)].as_py()
+    return cv2.imdecode(np.frombuffer(im["bytes"], np.uint8), cv2.IMREAD_COLOR)
+
+
+def check_fill_mask():
+    """page.fill_mask() removes interior polygon fill and never real ink, on two known real lines.
+
+    Sang. 863 'Vox quondã ...' copied black polygon bridges between its words as ink before
+    fixes-1, so its core must now hold no pure-black (max channel <= 4) pixel. Saint-Omer 716 #392
+    has 5,943 core pixels of real ink darker than 18, so fill_mask must add nothing to pad_mask there.
+    """
+    img = source_crop("train/L-Lat.C-11.S-Car.St__Gallen__Stiftsbibliothek__Cod__Sang__863.H-c5263.Part-0.parquet#182")
+    assert (PG.fill_mask(img) & ~PG.pad_mask(img)).any(), "fill_mask found no interior fill on Sang. 863 #182"
+    core = PG.extract(img)["core"]
+    assert not (core & (img.max(axis=2) <= 4)).any(), "polygon fill still copied as ink on Sang. 863 #182"
+    img = source_crop("train/L-Lat.C-13.S-Pra.Saint_Omer__BM_716__Tome_7.H-08b02.Part-0.parquet#392")
+    assert not (PG.fill_mask(img) & ~PG.pad_mask(img)).any(), "fill_mask masked real dark ink on Saint-Omer #392"
+    assert (PG.extract(img)["core"] & (img.max(axis=2) <= 18)).sum() >= 5000, "Saint-Omer #392 lost its dark ink"
+    print("OK fill_mask: Sang. 863 #182 fill removed from core; Saint-Omer 716 #392 dark ink untouched")
+
+
 def main():
-    """Run the checks on the fixed layouts, then on one generated layout of each kind."""
+    """Run the fill_mask checks, the fixed layouts, then one generated layout of each kind."""
+    check_fill_mask()
     check("saintomer_two_col.json", 11)
-    check("maz915_glossed.json", 11)
+    check("maz915_glossed.json", 11)   # fixed fixture (labels, not fill); Mazarine is not a generated-page hand
     st = HS.stats()
     hands, notes = HS.eligible_hands(st), HS.note_hands(st)
     scans = json.load(open(ROOT / "synth" / "layouts" / "saintomer_two_col.json"))["texture_scans"]

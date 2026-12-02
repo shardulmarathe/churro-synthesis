@@ -51,7 +51,8 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name, gloss=None):
     `hand` is a synth/hands.py stats dict. The main column width is the hand's p80 line width, so
     lines between 80% and 100% of it fill a row whole; gloss columns are GLOSS times that width.
     For kind glossed_real, `gloss` is the hand's hands.gloss_stats() entry: widths and x-heights
-    then come from its main DefaultLine and margin lines, and rows are capped by real_rows().
+    then come from its main DefaultLine and margin lines, rows are capped by real_rows(), and
+    real_leaf() shortens the leaf to the rows the book can fill.
     """
     real = kind == REAL_GLOSS
     if real and not gloss:
@@ -76,10 +77,22 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name, gloss=None):
     top, bottom = rng.uniform(0.06, 0.08), rng.uniform(0.15, 0.20)
     has_head = hand.get("running_title", 0) >= 5 and rng.random() < 0.7
     has_num = hand.get("numbering", 0) >= 3 and rng.random() < 0.7
-    Y0 = top * H + (1.3 * pitch if has_head or has_num else 0)
+    # GOTCHA (fixes-1): the text starts 2.0 pitches below the head/number row (was 1.3). At 1.3 the
+    # head baseline sat 1.2 pitches (~2.8 x-height) above the first main baseline, and main ascenders
+    # (up to ~2.8 x-height) plus the head's descenders crossed it: running_head/page_number regions
+    # overlapped main blocks on 5 of 52 pages (poster_batch) and on test_two_col (Nero E VI).
+    # 2.0 leaves 1.9 pitches (~4.4 x-height). page.fill() still refuses any line that would collide.
+    Y0 = top * H + (2.0 * pitch if has_head or has_num else 0)
     Y1 = (1 - bottom) * H
-    if rng.random() < 0.10:  # chapter end: text stops partway down. Capped at 1 in 10 and >= 40% of the
+    chapter_end = rng.random() < 0.10
+    if chapter_end:  # chapter end: text stops partway down. Capped at 1 in 10 and >= 40% of the
         Y1 = Y0 + rng.uniform(0.40, 0.8) * (Y1 - Y0)  # text block after batch 1 showed near-empty pages
+    H0 = H
+    # after every rng draw, so the draw sequence is the same as for the other kinds. GOTCHA: never on
+    # a chapter-end page: its blank lower part is the point, and shrinking it gave leaves 0.56x as
+    # tall as wide (Sang. 18 and 863, layout seed 1)
+    if real and not chapter_end:
+        H, Y0, Y1 = real_leaf(gloss, xh, pitch, main_w, cols[0], H, top, bottom, Y0, Y1)
     xs, x = [], inner * W
     for w in cols:
         xs.append((round(x, 1), round(x + w, 1)))
@@ -140,6 +153,7 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name, gloss=None):
     if real:
         lay["main_line_types"] = list(HS.REAL_MAIN_TYPES)
         lay["grain_tries"] = HS.REAL_GRAIN_TRIES
+        lay["leaf_fit"] = {"height_from_aspect": H0, "height": H}
         lay["source"] = (f"synth/make_layout.py glossed_real from measured {hand['shelfmark']}: main column = p80 width "
                          f"{main_w:.0f}px of usable MainZone DefaultLine lines at x-height {xh:.1f}px; gloss columns = p80 "
                          f"width {cols[0]:.0f}px of its own usable MarginTextZone lines at their median x-height {gxh:.1f}px, "
@@ -170,6 +184,27 @@ def real_rows(xw, xh, scale_range, width, fill_min):
         if scale_range[0] <= s <= scale_range[1] and fill_min * width <= w * s <= width:
             n += 1
     return n
+
+
+def real_leaf(gloss, xh, pitch, main_w, gloss_w, H, top, bottom, Y0, Y1):
+    """Shrink a glossed_real leaf so its text block ends where the book's fillable rows end.
+
+    build_layout() first sizes the leaf from the borrowed aspect (1.35-1.45 x width). A small book
+    cannot fill that: Cod. Sang. 18 left the lower ~35% blank (2026-12-01). This keeps the margin
+    fractions (top, bottom) and the head offset, and returns (H, Y0, Y1) for a text block just tall
+    enough for min(rows that fit, real_rows() cap) in the main column and in each gloss column.
+    GOTCHA: the leaf can come out squat (Sang. 18 about 1.0 x width, not ~1.4), because its width
+    is fixed by the measured line widths. Leaves that the book can fill are returned unchanged.
+    """
+    gp = pitch * gloss["gloss_xh"] / xh
+    n_main = min(int((Y1 - Y0 - 0.4 * pitch) // pitch) + 1, real_rows(gloss["main_xw"], xh, [0.88, 1.12], main_w, FILL))
+    n_gloss = min(int((Y1 - Y0) // gp) + 1, real_rows(gloss["gloss_xw"], gloss["gloss_xh"], REAL_GLOSS_SCALE, gloss_w, 0.0) // 2)
+    need = max(0.4 * pitch + (n_main - 1) * pitch, (n_gloss - 1) * gp) + 1.0   # +1 px: rows() floors
+    if need >= Y1 - Y0:
+        return H, Y0, Y1
+    head = Y0 - top * H
+    H2 = int(round((need + head) / (1 - top - bottom))) + 1
+    return H2, top * H2 + head, (1 - bottom) * H2
 
 
 def main():

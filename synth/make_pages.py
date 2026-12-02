@@ -41,7 +41,8 @@ def qa_failures(lay, rec):
 
     A main or gloss block that placed under MIN_FILL of its rows means the hand ran out of fitting
     lines. The page would teach a half-empty layout that does not match its own plan, so it is
-    dropped and redrawn, never kept.
+    dropped and redrawn, never kept. A page whose region boxes intersect (page.region_overlaps)
+    fails too, because its reading order and region labels are ambiguous.
     """
     bad = []
     for b in lay["blocks"]:
@@ -50,6 +51,9 @@ def qa_failures(lay, rec):
         got = rec["regions"].get(b["id"], {}).get("n_lines", 0)
         if got < MIN_FILL * len(b["rows"]):
             bad.append(f"{b['id']} filled {got}/{len(b['rows'])} rows")
+    # fixes-1: overlapping region boxes (5 of 52 pages in synth/out on 2026-12-01, e.g. a page
+    # number over the first main row). Same check as tests/test_page_labels.py.
+    bad += [f"regions {a} and {b_} overlap" for a, b_ in PG.region_overlaps(rec["regions"])]
     return bad
 
 
