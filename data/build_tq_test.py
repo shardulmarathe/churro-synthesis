@@ -26,7 +26,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "raw" / "transcriboquest2025" / "unz" / "TranscriboQuest2025_Medieval_Latin_Team"
 OUT = ROOT / "data" / "raw" / "tq2025_test"
 NS = "{http://www.loc.gov/standards/alto/ns-v4#}"
-EXCLUDE = {"Vat_Lat_3083": "vatican", "pal_lat_1580": "vatican", "plut_78_16": "scored_in_nov30_fresh"}
+EXCLUDE = {"Vat_Lat_3083": "vatican", "pal_lat_1580": "vatican", "plut_78_16": "scored_in_nov30_fresh",
+           # amendment 2026-12-01, before any scoring: Basel A VII 3 is a Greek psalter with a Latin gloss
+           # written between the Greek lines, so every Latin line crop contains Greek text (the smoke test
+           # showed base churro reading the Greek). It is out of scope (Latin only) and its crops are invalid.
+           "Basel_UniversitatsBibliothek_AVIII3": "greek_latin_interlinear"}
+# Line types whose ALTO box overlaps neighbouring text, or that are not text lines; never line-test items.
+# Same amendment: interlinear crops include the main lines around them; reference/technical signs are glyphs.
+SKIP_LINE_TYPES = ("InterlinearLine", "CustomLine:signe_de_renvoi", "CustomLine:technical_sign")
 GREEK = re.compile("[\u0370-\u03ff\u1f00-\u1fff]")
 BOOK = {  # folder -> shelfmark, as the dataset README names them
     "Basel_UniversitatsBibliothek_AVIII3": "Basel, Universitätsbibliothek, A VII 3",
@@ -80,6 +87,8 @@ def main():
                     if not text:
                         continue
                     n_tx += 1
+                    if tag_of(l, tags).startswith(SKIP_LINE_TYPES):
+                        continue
                     if GREEK.search(text):
                         n_greek[book] = n_greek.get(book, 0) + 1
                         continue  # scope is Latin only: Basel A VII 3 is a Greek-Latin psalter

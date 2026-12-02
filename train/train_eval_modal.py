@@ -38,10 +38,14 @@ GPU = "A100-40GB"
 image = (modal.Image.debian_slim(python_version="3.11")
          .pip_install("torch==2.5.1", "transformers==4.51.3", "accelerate==1.6.0", "peft==0.15.2", "pillow"))
 app = modal.App("churro-synthesis-arms")
+# GOTCHA: results are written to this Volume AS THEY ARE PRODUCED (adapter after training, predictions
+# every 25 items), not returned only at the end. The first line baseline (2026-12-01) hit its timeout
+# and lost all 442 outputs because it saved nothing until the end.
+vol = modal.Volume.from_name("churro-synthesis-runs", create_if_missing=True)
 
 
-@app.function(image=image, gpu=GPU, timeout=3 * 60 * 60)
-def arm(name, train_rows, eval_rows, seed=0):
+@app.function(image=image, gpu=GPU, timeout=3 * 60 * 60, volumes={"/runs": vol})
+def arm(name, train_rows, eval_rows, seed=0, tag="run"):
     """Train (unless name == 'base') then generate on eval rows; return predictions and timings.
 
     train_rows / eval_rows: lists of dicts with 'id', 'jpg' (bytes), 'target' (train only), 'max_new' (eval).
@@ -103,20 +107,49 @@ def arm(name, train_rows, eval_rows, seed=0):
             if (i + 1) % 100 == 0:
                 losses.append(round(run / 100, 4)); print(f"{name}: {i + 1}/{len(order)} loss {run / 100:.4f}", flush=True); run = 0.0
         info.update({"train_examples": len(order), "updates": steps, "train_s": round(time.time() - t1, 1), "loss_every_100": losses})
+        import os
+        os.makedirs(f"/runs/{tag}/{name}", exist_ok=True)
+        model.save_pretrained(f"/runs/{tag}/{name}/adapter")
+        vol.commit()
         model = model.merge_and_unload()
         model.gradient_checkpointing_disable()
     model.eval()
+    import os
+    os.makedirs(f"/runs/{tag}/{name}", exist_ok=True)
+    open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps(info))
+    pf = open(f"/runs/{tag}/{name}/preds.jsonl", "w")
     preds, t2 = [], time.time()
+    # GOTCHA: line items are generated 16 at a time (left padding). One at a time took ~20 s per line on
+    # an A100 (base output often runs to the 400-token cap, smoke test 2026-12-01). Pages stay batch 1.
+    proc.tokenizer.padding_side = "left"
+    prompt = proc.apply_chat_template(msgs(), add_generation_prompt=True)
+    batches, cur = [], []
     for r in eval_rows:
-        img = Image.open(io.BytesIO(r["jpg"])).convert("RGB")
-        prompt = proc.apply_chat_template(msgs(), add_generation_prompt=True)
-        inp = proc(text=[prompt], images=[img], return_tensors="pt").to("cuda")
+        if r["max_new"] > 1000:
+            batches.append([r])
+        else:
+            cur.append(r)
+            if len(cur) == 16:
+                batches.append(cur); cur = []
+    if cur:
+        batches.append(cur)
+    for b in batches:
+        imgs = [Image.open(io.BytesIO(r["jpg"])).convert("RGB") for r in b]
+        inp = proc(text=[prompt] * len(b), images=imgs, return_tensors="pt", padding=True).to("cuda")
         with torch.no_grad():
-            gen = model.generate(**inp, max_new_tokens=r["max_new"], do_sample=False, repetition_penalty=1.05)
-        new = gen[0, inp["input_ids"].shape[1]:]
-        preds.append({"id": r["id"], "pred": proc.decode(new, skip_special_tokens=True), "native_xml": True,
-                      "gpu": info["gpu"], "finish": "length" if new.shape[0] >= r["max_new"] else "stop"})
+            gen = model.generate(**inp, max_new_tokens=max(r["max_new"] for r in b), do_sample=False, repetition_penalty=1.05)
+        n_in = inp["input_ids"].shape[1]
+        for r, g in zip(b, gen):
+            new = g[n_in:]
+            n_tok = int((new != proc.tokenizer.pad_token_id).sum())
+            preds.append({"id": r["id"], "pred": proc.decode(new, skip_special_tokens=True), "native_xml": True,
+                          "gpu": info["gpu"], "finish": "length" if n_tok >= r["max_new"] else "stop"})
+            pf.write(json.dumps(preds[-1], ensure_ascii=False) + "\n")
+        pf.flush(); vol.commit()
     info["eval_s"] = round(time.time() - t2, 1)
+    pf.close()
+    open(f"/runs/{tag}/{name}/info.json", "w").write(json.dumps(info))
+    vol.commit()
     return {"info": info, "preds": preds}
 
 
@@ -143,6 +176,7 @@ def main():
     ap.add_argument("--arms", default="base,real,synth")
     ap.add_argument("--key", default="FRESH1")
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--smoke", action="store_true", help="8 train rows + 4 eval rows: catch setup errors cheaply")
     a = ap.parse_args()
     sys.path.insert(0, str(ROOT / "train"))
     import modal_keys
@@ -151,6 +185,9 @@ def main():
     synth = rows_from("train/sets/synth_pages.jsonl", True)
     ev = rows_from("data/raw/tq2025_test/refs.jsonl", False, 400) + rows_from("data/raw/tq2025_test/pages_one_per_book.jsonl", False, 5000)
     sets = {"base": [], "real": real, "synth": real + synth}
+    if a.smoke:
+        sets = {k: v[:6] + synth[:2] if k == "synth" else v[:8] for k, v in sets.items()}
+        ev = ev[:3] + ev[-1:]
     arms = a.arms.split(",")
     print(f"workspace {ws} ({a.key}); GPU {GPU}; arms {arms}; train sizes "
           f"{ {k: len(sets[k]) for k in arms} }; eval {len(ev)}", flush=True)
@@ -158,13 +195,20 @@ def main():
     od.mkdir(parents=True, exist_ok=True)
     t = time.time()
     with app.run():
-        calls = {k: arm.spawn(k, sets[k], ev) for k in arms}
+        calls = {k: arm.spawn(k, sets[k], ev, 0, a.tag) for k in arms}
         for k, c in calls.items():
-            res = c.get()
-            (od / f"{k}.preds.jsonl").write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in res["preds"]), encoding="utf-8")
-            res["info"]["wall_s_local"] = round(time.time() - t, 1)
-            (od / f"{k}.info.json").write_text(json.dumps(res["info"], indent=1))
-            print(json.dumps(res["info"]), flush=True)
+            try:
+                res = c.get()
+                print(json.dumps(res["info"]), flush=True)
+            except Exception as ex:  # timeout or crash: whatever reached the Volume is still recovered below
+                print(f"arm {k} FAILED: {type(ex).__name__}: {ex}", flush=True)
+            for fn in ("preds.jsonl", "info.json"):
+                try:
+                    data = b"".join(vol.read_file(f"{a.tag}/{k}/{fn}"))
+                    (od / f"{k}.{fn}").write_bytes(data)
+                except Exception as ex:
+                    print(f"arm {k}: no {fn} on volume ({type(ex).__name__})", flush=True)
+            print(f"arm {k} saved; local wall {round(time.time() - t, 1)} s", flush=True)
 
 
 if __name__ == "__main__":

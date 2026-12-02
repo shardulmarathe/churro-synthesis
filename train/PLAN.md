@@ -49,3 +49,18 @@ Excluded: the Vatican books, Plut. 78.16 (already scored Nov 30), and Greek line
 ## Not allowed after results
 Changing the arms, the data, the recipe, the test lines or the metric. The test is never redrawn after
 scores are seen unless Shardul decides it.
+
+## Amendment 1 (2026-12-01, ~18:55, BEFORE any score was computed)
+Found by the GPU smoke test (4 eval items, predictions inspected, nothing scored):
+- **Basel A VII 3 removed.** It is a Greek psalter with a Latin gloss written between the Greek lines.
+  Every Latin line crop contains Greek text, which base churro read as Greek. The crops do not match
+  their labels, and the book is outside the Latin-only scope.
+- **Interlinear lines, `signe_de_renvoi` and `technical_sign` lines removed from all books.** Interlinear
+  ALTO boxes overlap the main lines around them, and the signs are single glyphs, not text lines.
+- **The line test is now 368 lines from 2 books:** VadSlg 312 = 140 (main + marginal gloss), BnF lat. 11560 = 228.
+  The layout check is now 8 pages (one per remaining book).
+- **Consequence:** a whole-book bootstrap over 2 books cannot give a meaningful CI. The comparison is
+  reported as descriptive (per book, plus pooled micro CER). The bootstrap output is shown, labelled as
+  having 2 clusters. Nothing else in the plan changed.
+- Also changed (not a design change): eval generates line items 16 at a time, because one at a time
+  took ~20 s per line.
