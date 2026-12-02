@@ -2,10 +2,14 @@
 
 Every width comes from the hand's measured line widths and x-height. Under the locked cut rule
 lines are placed WHOLE, since the rule verifies almost no CATMuS line (Shardul's option a,
-2026-12-01). Three kinds:
+2026-12-01). Four kinds:
 - one_col: one text column;
 - two_col: two text columns;
-- glossed: a central text column with a gloss column each side, in the same hand at 0.68 x-height.
+- glossed: a central text column with a gloss column each side, in the same hand at 0.68 x-height;
+- glossed_real: a real glossed book (synth/hands.py real_gloss_hands). The main column is its
+  MainZone main-text lines and the gloss columns are its OWN MarginTextZone commentary, ragged
+  (left-aligned, no minimum fill) at the margin hand's measured x-height. Not in KINDS, so
+  make_pages.py batches never draw it; the lead decides whether it enters batches.
 All kinds can carry a running head (top centre) and a page number (top outer corner) when the
 codex has real RunningTitleZone / NumberingZone lines, plus outer-margin notes from a second hand.
 
@@ -29,26 +33,40 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "synth"))
+import hands as HS  # noqa: E402
 
 GLOSS = 0.68      # legacy v6: gloss at 0.65-0.72 of the text x-height
 FILL = 0.80       # a row must be at least this full (paragraph ends excepted, see page.py fits())
 KINDS = ("one_col", "two_col", "glossed")
+REAL_GLOSS = "glossed_real"
+# glossed_real gloss lines are scaled uniformly to the margin hand's median x-height, within
+# 0.8-1.25x. Measured 2026-12-01 on usable margin lines: 0.88-1.12 kept 115/173 (Sang. 18) and
+# 155/197 (Sang. 863); 0.8-1.25 keeps 150 and 186; 0.7-1.4 adds only 14 and 6 more.
+REAL_GLOSS_SCALE = [0.8, 1.25]
 
 
-def build_layout(hand, note_hand, kind, rng, texture_scans, name):
+def build_layout(hand, note_hand, kind, rng, texture_scans, name, gloss=None):
     """Return a layout dict for one page of `kind` in `hand`, with seeded density variation.
 
     `hand` is a synth/hands.py stats dict. The main column width is the hand's p80 line width, so
     lines between 80% and 100% of it fill a row whole; gloss columns are GLOSS times that width.
+    For kind glossed_real, `gloss` is the hand's hands.gloss_stats() entry: widths and x-heights
+    then come from its main DefaultLine and margin lines, and rows are capped by real_rows().
     """
-    xh = hand["xh"]
-    main_w = hand["width_p"][2]
+    real = kind == REAL_GLOSS
+    if real and not gloss:
+        raise ValueError("glossed_real needs the codex's hands.gloss_stats() entry")
+    xh = gloss["main_xh"] if real else hand["xh"]
+    main_w = gloss["main_width_p"][2] if real else hand["width_p"][2]
     gap = rng.uniform(1.6, 2.4) * xh
     pitch = rng.uniform(2.0, 2.6) * xh
     if kind == "one_col":
         cols = [main_w]
     elif kind == "two_col":
         cols = [main_w, main_w]
+    elif real:
+        # gloss column = p80 of the margin lines' ink widths at their own size, so ~80% fit whole
+        cols = [gloss["gloss_width_p"][2], main_w, gloss["gloss_width_p"][2]]
     else:
         cols = [GLOSS * main_w, main_w, GLOSS * main_w]
     block_w = sum(cols) + gap * (len(cols) - 1)
@@ -78,7 +96,23 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name):
     if has_num:
         blocks.append(blk("page_number", "page_number", (tx1 - 8 * xh, tx1 + 1.5 * xh), [round(top * H + 0.5 * pitch, 1)],
                           xh, [0.6, 1.5], "number", fill_min=0.0, align="right", outer=True))
-    if kind == "glossed":
+    if real:
+        # The main column keeps FILL (0.80). Measured 2026-12-01 on MainZone DefaultLine lines, i.e.
+        # with the interlinear glosses out: lowering it to 0.5 adds only 1-3 fitting lines per book
+        # (Sang. 18 84->87, Sang. 863 107->108, Bamberg 311->313). These books failed the justified
+        # filter because CATMuS mixes their interlinear glosses into MainZone, not because the
+        # main text itself is ragged.
+        main_rows = rows(Y0 + 0.4 * pitch, pitch)
+        main_rows = main_rows[:real_rows(gloss["main_xw"], xh, [0.88, 1.12], main_w, FILL)]
+        blocks.append(blk("main", "main", xs[1], main_rows, xh, [0.88, 1.12]))
+        gxh = gloss["gloss_xh"]
+        gp = pitch * gxh / xh   # same pitch in x-heights as the main column, in the gloss hand's size
+        # left and right gloss share one pool, so each column gets half the lines that fit
+        cap = real_rows(gloss["gloss_xw"], gxh, REAL_GLOSS_SCALE, xs[0][1] - xs[0][0], 0.0) // 2
+        for bid, x_ in (("gloss_left", xs[0]), ("gloss_right", xs[2])):
+            blocks.append(blk(bid, "gloss", x_, rows(Y0, gp)[:cap], gxh, REAL_GLOSS_SCALE, "gloss",
+                              fill_min=0.0, align="left"))
+    elif kind == "glossed":
         blocks.append(blk("main", "main", xs[1], rows(Y0 + 0.4 * pitch, pitch), xh, [0.88, 1.12]))
         gp = GLOSS * pitch
         blocks.append(blk("gloss_left", "gloss", xs[0], rows(Y0, gp), GLOSS * xh, [0.58, 0.80]))
@@ -103,6 +137,14 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name):
         "paper_calibration_bgr": [0.906, 0.945, 0.954],
         "paper_calibration_source": "borrowed from Saint-Omer 716 IIIF calibration (2026-12-01); not measured for this codex",
     }
+    if real:
+        lay["main_line_types"] = list(HS.REAL_MAIN_TYPES)
+        lay["grain_tries"] = HS.REAL_GRAIN_TRIES
+        lay["source"] = (f"synth/make_layout.py glossed_real from measured {hand['shelfmark']}: main column = p80 width "
+                         f"{main_w:.0f}px of usable MainZone DefaultLine lines at x-height {xh:.1f}px; gloss columns = p80 "
+                         f"width {cols[0]:.0f}px of its own usable MarginTextZone lines at their median x-height {gxh:.1f}px, "
+                         f"ragged (fill_min 0); rows capped at the lines that fit. Borrowed: pitch range 2.0-2.6 xh and "
+                         f"margins (Saint-Omer 716 IIIF).")
     if note_hand and rng.random() < 0.75:
         nx0 = tx1 + 1.0 * gap
         lay["note_codex"] = note_hand
@@ -111,20 +153,39 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name):
     return lay
 
 
+def real_rows(xw, xh, scale_range, width, fill_min):
+    """How many rows of a glossed_real block the codex can fill: its usable lines that fit the block.
+
+    `xw` is the measured [x-height, ink width] list from hands.measure_gloss(). A line fits when
+    page.build() fits() would accept it: uniform scale xh / line x-height inside scale_range, and
+    scaled width within [fill_min, 1] of the block width. build_layout() caps the block's rows at
+    this count, so a page never plans rows that the book's ink cannot fill.
+    GOTCHA: the cap is what lets a small book (Cod. Sang. 18: 111 usable main lines) make a full
+    page; the QA gate in make_pages.py rejects a block under 90% filled, and the leaf height
+    from the borrowed aspect would otherwise plan ~60 main and ~135 gloss rows per column.
+    """
+    n = 0
+    for lxh, w in xw:
+        s = xh / lxh
+        if scale_range[0] <= s <= scale_range[1] and fill_min * width <= w * s <= width:
+            n += 1
+    return n
+
+
 def main():
     """CLI: write synth/layouts/<name>.json for --codex (measured fresh) of --kind."""
-    import hands as HS
     ap = argparse.ArgumentParser()
     ap.add_argument("--codex", required=True)
     ap.add_argument("--note-codex")
-    ap.add_argument("--kind", choices=KINDS, default="glossed")
+    ap.add_argument("--kind", choices=KINDS + (REAL_GLOSS,), default="glossed")
     ap.add_argument("--name", required=True)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     st = HS.stats()
     hand = st.get(a.codex) or HS.measure(a.codex, {})
+    gloss = HS.gloss_stats(st).get(a.codex) if a.kind == REAL_GLOSS else None
     scans = json.load(open(ROOT / "synth" / "layouts" / "saintomer_two_col.json"))["texture_scans"]
-    lay = build_layout(hand, a.note_codex, a.kind, random.Random(a.seed), scans, a.name)
+    lay = build_layout(hand, a.note_codex, a.kind, random.Random(a.seed), scans, a.name, gloss=gloss)
     out = ROOT / "synth" / "layouts" / f"{a.name}.json"
     out.write_text(json.dumps(lay, indent=1, ensure_ascii=False))
     print(json.dumps({"layout": str(out.relative_to(ROOT)), "size": lay["size"], "density": lay["density"],

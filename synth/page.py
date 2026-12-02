@@ -50,12 +50,17 @@ OUTDIR = ROOT / "synth" / "out"
 
 # ---------------------------------------------------------------- source lines
 
-def load_codex(shelfmark, regions=("MainZone",)):
+def load_codex(shelfmark, regions=("MainZone",), line_types=None):
     """Return the lines of one TRAIN codex in the given CATMuS zones as dicts (line_id, text, img).
 
     Refuses any codex the split does not mark train, and any codex the registry does not mark
     eligible_ink (the 22 locked OCR-JIT test books). This is the single place that enforces
     "synthetic pages may use train-book ink only".
+    `line_types` (e.g. ("DefaultLine",)) keeps only those CATMuS line types; None keeps all, which
+    is what every caller except the glossed_real main pool uses.
+    GOTCHA: in glossed books CATMuS files the interlinear glosses under MainZone (Cod. Sang. 18:
+    93 of 230 MainZone lines are InterlinearLine). A main column that must hold only the main
+    text has to filter them out here, or gloss words get the role "main".
     """
     role = json.load(open(SPLIT))["role"].get(shelfmark)
     if role != "train":
@@ -67,9 +72,10 @@ def load_codex(shelfmark, regions=("MainZone",)):
     out = []
     for f in sorted(glob.glob(str(RAW / "*" / "*.parquet"))):
         rel = str(Path(f).relative_to(RAW))
-        t = pq.read_table(f, columns=["text", "im", "shelfmark", "region", "language"]).to_pylist()
+        t = pq.read_table(f, columns=["text", "im", "shelfmark", "region", "language", "line_type"]).to_pylist()
         for i, r in enumerate(t):
-            if r["shelfmark"] == shelfmark and r["region"] in regions and r["language"] == "Latin":
+            if r["shelfmark"] == shelfmark and r["region"] in regions and r["language"] == "Latin" \
+                    and (line_types is None or r["line_type"] in line_types):
                 img = cv2.imdecode(np.frombuffer(r["im"]["bytes"], np.uint8), cv2.IMREAD_COLOR)
                 out.append({"line_id": f"{rel}#{i}", "text": r["text"], "img": img})
     return out
@@ -281,12 +287,15 @@ def extra_writing(core, band, xh):
 
 # ---------------------------------------------------------------- parchment
 
-def paper_bank(lines, rng, n=400, size=24, min_patches=50):
+def paper_bank(lines, rng, n=400, size=24, min_patches=50, tries=12):
     """Collect real blank-paper patches (ink- and pad-free) from this codex's crops.
 
     Returns (per-crop far-paper RGB array, list of high-passed patches). Each crop is from a real
     leaf, so its colour is one real page colour the leaf can take. The patches are the page's
     grain: this codex's own parchment and scan noise, not synthetic noise.
+    `tries` = random positions tested per crop. 12 everywhere except glossed_real layouts
+    (layout "grain_tries"): the St. Gallen crops hold 850-1,433 blank 12 px squares on a grid but
+    12 tries found 12-19 patches, 200 tries 112-298 (3 seeds each, main + margin crops, 2026-12-01).
     """
     cols, patches = [], []
     for l in rng.sample(lines, min(len(lines), 300)):
@@ -303,7 +312,7 @@ def paper_bank(lines, rng, n=400, size=24, min_patches=50):
         if (~bad).any():
             cols.append(np.median(img[~bad].astype(np.float32), axis=0))
         h, w = g.shape
-        for _ in range(12):
+        for _ in range(tries):
             if h <= size or w <= size:
                 break
             y, x = rng.randrange(h - size), rng.randrange(w - size)
@@ -869,13 +878,18 @@ def build(layout, seed):
     rng = random.Random(seed)
     lay = layout if isinstance(layout, dict) else json.load(open(layout))
     shelf = lay["main_codex"]
-    src = load_codex(shelf)
+    src = load_codex(shelf, line_types=lay.get("main_line_types"))  # only glossed_real layouts set this
     rng.shuffle(src)
+    needed = {b["codex"] for b in (lay.get("blocks") or [])}
+    # "gloss" = this codex's own MarginTextZone lines: its real commentary, for glossed_real layouts.
+    # The plain "glossed" kind takes its gloss from the "main" pool instead, so it never loads this.
+    gloss_src = load_codex(shelf, regions=("MarginTextZone",)) if "gloss" in needed else []
     # tight crops (e.g. Mazarine 915: 3 blank 24 px squares) fall back to smaller grain patches; the
-    # grain stays this codex's own rather than borrowed from another codex
+    # grain stays this codex's own rather than borrowed from another codex. glossed_real also takes
+    # grain from its margin crops (same codex, same leaves); other layouts are unchanged.
     for size in (24, 16, 12):
         try:
-            cols, patches = paper_bank(src, rng, size=size)
+            cols, patches = paper_bank(src + gloss_src, rng, size=size, tries=lay.get("grain_tries", 12))
             break
         except SystemExit:
             if size == 12:
@@ -936,12 +950,14 @@ def build(layout, seed):
         return pool, cnt
     pools, counts = {}, {}
     pools["main"], counts["main"] = prepare(src)
-    needed = {b["codex"] for b in (lay.get("blocks") or [])}
     for key, zone in (("head", "RunningTitleZone"), ("number", "NumberingZone")):
         if key in needed:
             zl = load_codex(shelf, regions=(zone,))
             rng.shuffle(zl)
             pools[key], counts[key] = prepare(zl)
+    if "gloss" in needed:
+        rng.shuffle(gloss_src)
+        pools["gloss"], counts["gloss"] = prepare(gloss_src)
     if lay.get("note_codex"):
         notes_src = load_codex(lay["note_codex"], regions=("MarginTextZone",))
         rng.shuffle(notes_src)
@@ -1033,7 +1049,8 @@ def build(layout, seed):
             n_short += (box[2] - box[0]) < block.get("fill_min", 0.9) * bw
             exact = span == (0, len(l["text"]))
             r = {"line_id": l["line_id"], "shelfmark": lay["note_codex"] if block["codex"] == "note" else shelf,
-                 "catmus_zone": {"note": "MarginTextZone", "head": "RunningTitleZone", "number": "NumberingZone"}.get(block["codex"], "MainZone"),
+                 "catmus_zone": {"note": "MarginTextZone", "head": "RunningTitleZone", "number": "NumberingZone",
+                                 "gloss": "MarginTextZone"}.get(block["codex"], "MainZone"),
                  "text": label, "char_span": list(span),
                  "label_rule": "exact_source_text" if exact else "exact_substring_at_verified_spaces",
                  "region": block["id"], "role": block["role"], "box": box, "baseline_y": round(float(base_y), 1),
