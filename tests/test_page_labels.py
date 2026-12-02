@@ -20,8 +20,8 @@ First, check_fill_mask() checks on two known source lines that interior polygon 
 ink while real near-black ink is kept.
 
 Run: ./.venv/bin/python -I tests/test_page_labels.py   (exit 0 = all checks passed)
-Needs data/raw/catmus_medieval and split/split.json, CPU only, a few minutes (3:03 to the glossed_real
-page on 2026-12-01), plus a one-off gloss_stats measurement when synth/out/gloss_stats.json is out of date.
+Needs data/raw/catmus_medieval and split/split.json, CPU only, about 5 min (4:42 on 2026-12-01, fixes-1 final;
+plus a one-off gloss_stats measurement when synth/out/gloss_stats.json is out of date).
 """
 
 import json
