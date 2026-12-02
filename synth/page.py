@@ -1070,6 +1070,11 @@ def build(layout, seed):
         g = {"_new": {"box": [box[0] - gap, box[1] - gap, box[2] + gap, box[3] + gap]}}
         return not any(region_overlaps(dict(g, r=r)) for r in rec["regions"].values())
 
+    def union(placed, box):
+        """Bounding box of `box` and the boxes of the line records already placed in this block."""
+        bs = [p["box"] for p in placed] + [box]
+        return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+
     def place(e2, x0, x1, base_y, align="left"):
         """Put a sliced/scaled ink map on the page, aligned in [x0, x1] (left/center/right); return its box."""
         nonlocal P
@@ -1145,7 +1150,11 @@ def build(layout, seed):
                 # head, page number, another block or note), grown by 0.5 x-height, is refused here,
                 # BEFORE any ink or rng draw. Tall ascenders under a running head and an upscaled
                 # page-number crop overlapped main/gloss blocks on 5 of 52 pages (poster_batch).
-                if e2["core"].any() and not clear(geometry(e2, x0, x1, base_y, block.get("align", "left"))[2], gap):
+                # GOTCHA: test the block's region box AFTER this line (the union with the lines already
+                # placed), not the line alone. A region is the bounding box of its lines, so a top-left
+                # line plus a long lower line spanned a corner under the running head that no single
+                # line touched (test_two_col, Nero E VI, 2026-12-01).
+                if e2["core"].any() and not clear(union(out, geometry(e2, x0, x1, base_y, block.get("align", "left"))[2]), gap):
                     e2 = None
                     if fresh_i is not None:     # untouched candidate: back into the pool, try the next
                         pool.insert(fresh_i, c)

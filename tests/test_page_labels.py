@@ -4,13 +4,16 @@ The whole pipeline is worthless if a page's answer key drifts from its ink, so t
 directly. It builds one Saint-Omer page with synth.page.build() and verifies:
 - every placed line's label is byte-identical to its source CATMuS row text (L2 = exact source);
 - every line comes from a codex split.json marks train;
-- no line is used twice on the page;
+- no ink is placed twice: (line_id, char_span) is unique, and pieces of one line (cut at verified
+  spaces, as margin notes may be) have pairwise non-overlapping char_spans and crop_px ranges;
 - every ink spot (a blemish) is at least 12 px from all placed ink, so no letter is touched;
 - no placed line had a mark-like piece removed by extract() (lost_marks == 0);
 - on block layouts: every region in the reading order exactly once, reading indices contiguous,
   note links point at real main lines, and no two region boxes overlap;
 - the PAGE XML export validates against schema/pagecontent_2019-07-15.xsd (when xmllint exists).
 Covers the two fixed layouts plus one generated layout of each kind (one_col, two_col, glossed),
+(maz915_glossed.json is a fixed regression fixture for label correctness, not fill: Mazarine 915 is
+still train + eligible_ink but no longer a generated-page hand since fixes-1),
 and one glossed_real page, whose gloss lines must be that same book's MarginTextZone rows and
 whose main lines must be its MainZone DefaultLine rows (read back from the source parquet).
 First, check_fill_mask() checks on two known source lines that interior polygon fill is not copied as
@@ -58,7 +61,21 @@ def check(layout, seed):
             assert l["text"] == texts[f][int(row)], f"whole-line label drifted for {l['line_id']}"
         assert role.get(l["shelfmark"]) == "train", f"non-train ink: {l['shelfmark']}"
     ids = [l["line_id"] for l in rec["lines"]]
-    assert len(ids) == len(set(ids)), "a source line was placed twice"
+    # No ink placed twice (Shardul, 2026-12-01): a line may appear as several pieces cut at verified
+    # spaces (margin notes use cut: True), so (line_id, char_span) must be unique, and the pieces of
+    # one line_id must have pairwise non-overlapping char spans AND crop_px column ranges.
+    keys = [(l["line_id"], tuple(l["char_span"])) for l in rec["lines"]]
+    assert len(keys) == len(set(keys)), "a source line piece was placed twice"
+    by_line = {}
+    for l in rec["lines"]:
+        by_line.setdefault(l["line_id"], []).append(l)
+    for lid, ps in by_line.items():
+        for i, a in enumerate(ps):
+            for b in ps[i + 1:]:
+                assert a["char_span"][1] <= b["char_span"][0] or b["char_span"][1] <= a["char_span"][0], \
+                    f"overlapping char spans placed from {lid}"
+                assert a["crop_px"][1] <= b["crop_px"][0] or b["crop_px"][1] <= a["crop_px"][0], \
+                    f"overlapping crop columns placed from {lid}"
     assert len(ids) > 0, "page has no lines"
     # rebuild the placed ink from each line's SOURCE crop, not from dark page pixels: an ink spot is
     # itself dark, so a darkness mask would measure the spot's distance to itself (first run,
@@ -164,7 +181,7 @@ def main():
     """Run the fill_mask checks, the fixed layouts, then one generated layout of each kind."""
     check_fill_mask()
     check("saintomer_two_col.json", 11)
-    check("maz915_glossed.json", 11)
+    check("maz915_glossed.json", 11)   # fixed fixture (labels, not fill); Mazarine is not a generated-page hand
     st = HS.stats()
     hands, notes = HS.eligible_hands(st), HS.note_hands(st)
     scans = json.load(open(ROOT / "synth" / "layouts" / "saintomer_two_col.json"))["texture_scans"]

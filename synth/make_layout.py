@@ -77,7 +77,12 @@ def build_layout(hand, note_hand, kind, rng, texture_scans, name, gloss=None):
     top, bottom = rng.uniform(0.06, 0.08), rng.uniform(0.15, 0.20)
     has_head = hand.get("running_title", 0) >= 5 and rng.random() < 0.7
     has_num = hand.get("numbering", 0) >= 3 and rng.random() < 0.7
-    Y0 = top * H + (1.3 * pitch if has_head or has_num else 0)
+    # GOTCHA (fixes-1): the text starts 2.0 pitches below the head/number row (was 1.3). At 1.3 the
+    # head baseline sat 1.2 pitches (~2.8 x-height) above the first main baseline, and main ascenders
+    # (up to ~2.8 x-height) plus the head's descenders crossed it: running_head/page_number regions
+    # overlapped main blocks on 5 of 52 pages (poster_batch) and on test_two_col (Nero E VI).
+    # 2.0 leaves 1.9 pitches (~4.4 x-height). page.fill() still refuses any line that would collide.
+    Y0 = top * H + (2.0 * pitch if has_head or has_num else 0)
     Y1 = (1 - bottom) * H
     chapter_end = rng.random() < 0.10
     if chapter_end:  # chapter end: text stops partway down. Capped at 1 in 10 and >= 40% of the
