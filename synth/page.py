@@ -40,6 +40,9 @@ import pyarrow.parquet as pq
 from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "synth" / "legacy"))
+import cutter as LC  # noqa: E402  locked verified-space cut rule, byte-for-byte from backup
+import ink as LI  # noqa: E402  the alpha map the cut rule was validated on
 RAW = ROOT / "data" / "raw" / "catmus_medieval"
 SPLIT = ROOT / "split" / "split.json"
 OUTDIR = ROOT / "synth" / "out"
@@ -47,8 +50,8 @@ OUTDIR = ROOT / "synth" / "out"
 
 # ---------------------------------------------------------------- source lines
 
-def load_codex(shelfmark):
-    """Return the MainZone lines of one TRAIN codex as dicts (line_id, text, img).
+def load_codex(shelfmark, regions=("MainZone",)):
+    """Return the lines of one TRAIN codex in the given CATMuS zones as dicts (line_id, text, img).
 
     Refuses any codex the split does not mark train. This is the single place that enforces
     "synthetic pages may use train-book ink only".
@@ -61,7 +64,7 @@ def load_codex(shelfmark):
         rel = str(Path(f).relative_to(RAW))
         t = pq.read_table(f, columns=["text", "im", "shelfmark", "region", "language"]).to_pylist()
         for i, r in enumerate(t):
-            if r["shelfmark"] == shelfmark and r["region"] == "MainZone" and r["language"] == "Latin":
+            if r["shelfmark"] == shelfmark and r["region"] in regions and r["language"] == "Latin":
                 img = cv2.imdecode(np.frombuffer(r["im"]["bytes"], np.uint8), cv2.IMREAD_COLOR)
                 out.append({"line_id": f"{rel}#{i}", "text": r["text"], "img": img})
     return out
@@ -538,6 +541,30 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
     # left ink spots at <=16% (invisible, 2026-12-01).
     tint = lambda a, col: (1 - np.asarray(a, np.float32)[..., None] * (1 - np.array(col, np.float32)[None, None]))
 
+    def edge_pos(p_edge=0.75):
+        # Shardul (2026-12-01): damage should thicken toward the edges, like a handled old leaf.
+        # With p_edge, pick a side (foot 0.35, fore-edge 0.30, gutter 0.20, head 0.15) and an
+        # exponential distance from it (scale 12% of the leaf); otherwise anywhere.
+        if g.random() > p_edge:
+            return g.uniform(0, W), g.uniform(0, H)
+        side = g.choice(["foot", "fore", "gutter", "head"], p=[0.35, 0.30, 0.20, 0.15])
+        d = min(g.exponential(0.12), 0.5)
+        if side in ("foot", "head"):
+            return g.uniform(0, W), (1 - d) * H if side == "foot" else d * H
+        right = (side == "fore") == recto
+        return ((1 - d) * W if right else d * W), g.uniform(0, H)
+
+    # age gradient: a broad warm darkening that deepens toward the edges (about 35% of the way in),
+    # under all the individual marks, so the centre stays the cleanest part of the leaf
+    ex = np.minimum(xx / W, 1 - xx / W) / 0.35
+    ey = np.minimum(yy / H, 1 - yy / H) / 0.35
+    ramp = np.clip(1 - np.minimum(ex, ey), 0, 1) ** 1.6
+    n0 = cv2.resize(cv2.GaussianBlur(g.standard_normal((H // 16, W // 16)).astype(np.float32), (0, 0), 4), (W, H))
+    ramp = np.clip(ramp * (1 + 0.35 * n0 / (n0.std() + 1e-6)), 0, 1)
+    age = g.uniform(0.07, 0.14)
+    P *= tint(age * ramp, [0.70, 0.82, 0.93])
+    log.append({"type": "age_gradient", "strength": round(float(age), 3)})
+
     # creases: 0-2 near-straight folds, a darker trough with a lighter ridge beside it
     # Shardul (2026-12-01): 3-6 creases per page, each with its own strength
     for _ in range(int(g.integers(3, 7))):
@@ -545,7 +572,7 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
             cx, cy = (W if recto else 0) + g.uniform(-1, 1) * 0.02 * W, H * g.uniform(0.85, 1.0)
             ang = np.deg2rad(g.uniform(30, 60)) * (1 if recto else -1)
         else:
-            cx, cy = g.uniform(0.2, 0.8) * W, g.uniform(0.2, 0.8) * H
+            cx, cy = edge_pos(0.65)
             ang = np.deg2rad(g.choice([0, 90]) + g.normal(0, 6))
         nx, ny = -np.sin(ang), np.cos(ang)
         wob = cv2.GaussianBlur(g.standard_normal((H // 16, W // 16)).astype(np.float32), (0, 0), 8)
@@ -565,7 +592,7 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
     # water stains: 0-2 irregular blobs, faint interior tint, slightly darker tide line
     # stains vary widely page to page (Shardul, 2026-12-01): 0-5 water stains
     for _ in range(int(g.integers(0, 6))):
-        cx, cy = g.uniform(0, W), g.uniform(0, H)
+        cx, cy = edge_pos()
         rx, ry = g.uniform(0.08, 0.25) * W, g.uniform(0.06, 0.2) * H
         n = cv2.GaussianBlur(g.standard_normal((H // 8, W // 8)).astype(np.float32), (0, 0), 6)
         n = cv2.resize(n / (n.std() + 1e-6), (W, H))
@@ -614,7 +641,7 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
     # 2-10 px. A smooth blob just read as a shadow (2026-12-01). Texture = fine noise thresholded
     # softly, so dirt collects in specks and clumps inside each patch.
     for _ in range(int(g.integers(2, 6))):
-        cx, cy = g.uniform(0, W), H * (0.35 + 0.65 * g.random() ** 0.6)
+        cx, cy = edge_pos(0.8)
         rx, ry = g.uniform(0.06, 0.22) * W, g.uniform(0.03, 0.10) * H
         t1 = cv2.resize(cv2.GaussianBlur(g.standard_normal((H // 2, W // 2)).astype(np.float32), (0, 0), 1.5), (W, H))
         t2 = cv2.resize(cv2.GaussianBlur(g.standard_normal((H // 8, W // 8)).astype(np.float32), (0, 0), 2), (W, H))
@@ -625,7 +652,8 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
         if dirt is not None:
             # real scan grime: amplify the real tile structure inside the patch, plus a light tone
             amp = g.uniform(1.6, 2.6)
-            P *= np.clip(1 + amp * env[..., None] * (dirt - 1), 0.6, 1.25)
+            # cap brightening at +6%: at +25% the amplified tile drew a shiny pale patch (2026-12-01)
+            P *= np.clip(1 + amp * env[..., None] * (dirt - 1), 0.6, 1.06)
             P *= tint(g.uniform(0.06, 0.12) * env * (0.5 + 0.5 * grit), [0.75, 0.78, 0.82])
         else:
             P *= tint(g.uniform(0.18, 0.32) * env * grit, [0.72, 0.76, 0.80])
@@ -666,12 +694,12 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
 
     # foxing: small brown age spots, sometimes clustered
     nf = int(g.integers(0, 60))
-    centre = (g.uniform(0, W), g.uniform(0, H))
+    centre = edge_pos()
     for i in range(nf):
         if g.random() < 0.5:
             x, y = centre[0] + g.normal(0, 0.08 * W), centre[1] + g.normal(0, 0.08 * H)
         else:
-            x, y = g.uniform(0, W), g.uniform(0, H)
+            x, y = edge_pos(0.6)
         if not (0 <= x < W and 0 <= y < H) or D[int(y), int(x)] < 3:
             continue
         r = g.uniform(1.5, 7)
@@ -707,14 +735,99 @@ def blemishes(P, D, rng, H, W, recto, dirt=None):
 
 # ---------------------------------------------------------------- compose
 
+def line_pieces(l, e, block_w, scale, fill_min):
+    """Yield the pieces of one source line that fit a block row, cutting only at verified spaces.
+
+    The cut rule is synth/legacy/cutter.py, unchanged (v5 locked rule). A space is cuttable only if
+    the blank-column gaps match the spaces in the label one to one, sit where the text predicts,
+    and every piece's width share matches its character share within +-20%. Pieces are maximal
+    runs of whole words that fit `block_w` at `scale`. Each yields
+    (label, (char0, char1), px0, px1); the label is the exact substring text[char0:char1].
+    A line whose spaces cannot be verified is used only whole, and only if it fits.
+    GOTCHA: pieces below fill_min of the row are dropped, never stretched.
+    """
+    t = l["text"]
+    ws = LC.word_spans(t)
+    a = LI.extract(l["img"])
+    tb = LI.core_band(a)
+    g = LC.gaps(a, t, max(1, tb[1] - tb[0])) if len(ws) > 1 else None
+    W0 = a.shape[1]
+    cols = np.where(e["core"].any(0))[0]
+    if len(cols) == 0:
+        return
+    if g is None:
+        x0, x1 = cols[0], cols[-1] + 1
+        if (x1 - x0) * scale <= block_w and (x1 - x0) * scale >= fill_min * block_w:
+            yield t.strip(), (ws[0][0], ws[-1][1]), 0, W0
+        return
+    i0 = 0
+    while i0 < len(ws):
+        best = None
+        for i1 in range(i0 + 1, len(ws) + 1):
+            ok, px0, px1 = LC.piece_ok(a, t, g, i0, i1)
+            ink_c = cols[(cols >= px0) & (cols < px1)]
+            if len(ink_c) == 0:
+                continue
+            wpx = (ink_c[-1] + 1 - ink_c[0]) * scale
+            if wpx > block_w:
+                break
+            if ok:
+                best = (i1, px0, px1, wpx)
+        if best is None:
+            return  # a single word does not fit, or no verified piece: abandon the rest of the line
+        i1, px0, px1, wpx = best
+        if wpx >= fill_min * block_w:
+            yield t[ws[i0][0]:ws[i1 - 1][1]], (ws[i0][0], ws[i1 - 1][1]), px0, px1
+        i0 = i1
+
+
+def slice_scale(e, px0, px1, s):
+    """Cut an extract() result to crop columns [px0, px1) and scale it uniformly by s.
+
+    Uniform scaling only, both axes by the same factor, so letter shapes are never squeezed or
+    warped. Ratio and weight are area-resampled; the ink mask is re-thresholded at 0.5.
+    """
+    sl = np.s_[:, px0:px1]
+    r, w, c = e["ratio"][sl], e["w"][sl], e["core"][sl].astype(np.float32)
+    if abs(s - 1) > 1e-3:
+        h, wd = r.shape[:2]
+        size = (max(1, int(round(wd * s))), max(1, int(round(h * s))))
+        interp = cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR
+        r, w, c = cv2.resize(r, size, interpolation=interp), cv2.resize(w, size, interpolation=interp), cv2.resize(c, size, interpolation=interp)
+    return {"ratio": np.clip(r, 0, 1), "w": np.clip(w, 0, 1), "core": c > 0.5,
+            "band": (e["band"][0] * s, e["band"][1] * s), "xh": e["xh"] * s}
+
+
+def columns_to_blocks(lay):
+    """Older layouts list only main "columns". Turn them into blocks of role main at the layout xh."""
+    return [{"id": c["id"], "role": "main", "codex": "main", "x0": c["x0"], "x1": c["x1"], "rows": c["rows"],
+             "xh": lay["xh"], "scale_range": [1.0, 1.0], "xh_tol": [0.85, 1.15], "fill_min": 0.90,
+             "cut": False} for c in lay["columns"]]
+
+
 def build(layout, seed):
-    """Compose one page from a layout file and return (image uint8, record dict)."""
+    """Compose one page from a layout file and return (image uint8, record dict).
+
+    The layout lists blocks IN READING ORDER: main columns, gloss blocks, then optional margin-note
+    slots. Each block has a role, a codex key, x-range, baselines and x-height. Rows are filled from
+    the block's codex with whole lines or verified-space pieces, uniformly scaled to the block's
+    x-height. The record holds every line's exact label, source span, box, region, role and global
+    reading index. It also holds region boxes, the reading order of regions, and note->line links.
+    """
     rng = random.Random(seed)
-    lay = json.load(open(layout))
+    lay = layout if isinstance(layout, dict) else json.load(open(layout))
     shelf = lay["main_codex"]
     src = load_codex(shelf)
     rng.shuffle(src)
-    cols, patches = paper_bank(src, rng)
+    # tight crops (e.g. Mazarine 915: 3 blank 24 px squares) fall back to smaller grain patches; the
+    # grain stays this codex's own rather than borrowed from another codex
+    for size in (24, 16, 12):
+        try:
+            cols, patches = paper_bank(src, rng, size=size)
+            break
+        except SystemExit:
+            if size == 12:
+                raise
     prof = shadow_profile(src, rng)
     base = page_colour(cols, rng)
     # CATMuS crops of a codex are lighter and less yellow than the library's full-page scans of it.
@@ -725,66 +838,185 @@ def build(layout, seed):
            "chips_per_1k": lay.get("chips_per_1k", 0.03), "edge_tone": lay.get("edge_tone", 0.15)}
     H, W = lay["size"][1], lay["size"][0]
     P, grain = make_paper(H, W, base, patches, rng, lay.get("mottle_std", 4.0))
+    recto = rng.random() < 0.5
+    blocks = [dict(b) for b in (lay.get("blocks") or columns_to_blocks(lay))]
+    if lay.get("blocks") and not recto:
+        # layouts are written for a recto (gutter left). On a verso the gutter is on the right: shift
+        # the text block as a whole (which keeps left-to-right column order, so reading order still
+        # holds), and mirror outer-corner items such as the page number.
+        body = [b for b in blocks if not b.get("outer")]
+        tx0, tx1 = min(b["x0"] for b in body), max(b["x1"] for b in body)
+        dx = W - tx1 - tx0
+        for b in blocks:
+            if b.get("outer"):
+                b["x0"], b["x1"] = W - b["x1"], W - b["x0"]
+                b["align"] = {"right": "left", "left": "right"}.get(b.get("align", "left"), "center")
+            else:
+                b["x0"], b["x1"] = b["x0"] + dx, b["x1"] + dx
+    def prepare(lines):
+        """Extract every source line once; drop lines with no ink or with writing outside their label.
+
+        Returns (pool list, counts). Blocks take the first pool line that fits and REMOVE it, so a
+        line too wide or narrow for one block stays available to the others, and is never used twice.
+        """
+        pool, cnt = [], {"no_ink": 0, "extra_writing": 0}
+        for l in lines:
+            e = extract(l["img"])
+            if e is None:
+                cnt["no_ink"] += 1
+            elif extra_writing(e["core"], e["band"], e["xh"]):
+                cnt["extra_writing"] += 1
+            else:
+                c = np.where(e["core"].any(0))[0]
+                pool.append({"l": l, "e": e, "w": int(c[-1] + 1 - c[0])})
+        return pool, cnt
+    pools, counts = {}, {}
+    pools["main"], counts["main"] = prepare(src)
+    needed = {b["codex"] for b in (lay.get("blocks") or [])}
+    for key, zone in (("head", "RunningTitleZone"), ("number", "NumberingZone")):
+        if key in needed:
+            zl = load_codex(shelf, regions=(zone,))
+            rng.shuffle(zl)
+            pools[key], counts[key] = prepare(zl)
+    if lay.get("note_codex"):
+        notes_src = load_codex(lay["note_codex"], regions=("MarginTextZone",))
+        rng.shuffle(notes_src)
+        pools["note"], counts["note"] = prepare(notes_src)
     rec = {"page": lay["name"], "generator": "synth/page.py", "seed": seed, "layout": lay["name"],
-           "layout_source": lay["source"], "main_codex": shelf, "size": [W, H],
-           "paper_rgb": [round(float(v), 1) for v in base], "regions": {}, "lines": [],
-           "skipped": {"no_ink": 0, "extra_writing": 0, "too_wide": 0, "too_short": 0, "xh_out_of_range": 0}}
-    n_short = 0
-    Wmap = np.zeros((H, W), np.float32)  # where source ink + fringe was transferred
-    Ink = np.zeros((H, W), bool)          # all placed ink, for the page-wide shadow
-    xh_target = lay["xh"]
+           "layout_source": lay["source"], "main_codex": shelf, "note_codex": lay.get("note_codex"),
+           "size": [W, H], "recto": recto, "paper_rgb": [round(float(v), 1) for v in base],
+           "regions": {}, "region_order": [], "links": [], "lines": [],
+           "source_rejected": None, "unused_in_pool": None}
+    Wmap = np.zeros((H, W), np.float32)
+    Ink = np.zeros((H, W), bool)
+    rec["ruling"] = draw_ruling(P, {"columns": [b for b in blocks if b["role"] in ("main", "gloss")]}, rng, lay["xh"]) \
+        if not lay.get("blocks") else draw_block_ruling(P, blocks, rng)
     reading = 0
-    pool = iter(src)
-    rec["ruling"] = draw_ruling(P, lay, rng, xh_target)
-    for col in lay["columns"]:
-        x0, x1 = col["x0"], col["x1"]
-        boxes = []
-        for base_y in col["rows"]:
-            placed = False
-            for l in pool:
-                e = extract(l["img"])
-                if e is None:
-                    rec["skipped"]["no_ink"] += 1; continue
-                if not (0.85 <= e["xh"] / xh_target <= 1.15):
-                    rec["skipped"]["xh_out_of_range"] += 1; continue  # never rescale: skip instead
-                if extra_writing(e["core"], e["band"], e["xh"]):
-                    rec["skipped"]["extra_writing"] += 1; continue
-                cols_ink = np.where(e["core"].any(0))[0]
-                ix0, ix1 = cols_ink[0], cols_ink[-1] + 1
-                if ix1 - ix0 > (x1 - x0):
-                    rec["skipped"]["too_wide"] += 1; continue  # verified-space cutting not wired in yet
-                # justified block: a line must fill >= 90% of the column, except a paragraph end
-                # (text ends in . ; :), and those at most 1 in 8 lines, as on the real codex
-                fill = (ix1 - ix0) / (x1 - x0)
-                short_ok = l["text"].rstrip()[-1:] in ".;:" and n_short < 0.125 * (reading + 1)
-                if fill < 0.90 and not short_ok:
-                    rec["skipped"]["too_short"] += 1; continue
-                n_short += fill < 0.90
-                top = int(round(base_y - e["band"][1]))
-                left = int(round(x0 - ix0))
-                h, w = e["w"].shape
-                ya, xa = max(0, top), max(0, left)
-                yb, xb = min(H, top + h), min(W, left + w)
-                wm = e["w"][ya - top:yb - top, xa - left:xb - left, None]
-                rt = vary_ink(e, rng, cfg)[ya - top:yb - top, xa - left:xb - left]
-                P[ya:yb, xa:xb] *= 1 - wm * (1 - rt)
-                Wmap[ya:yb, xa:xb] = np.maximum(Wmap[ya:yb, xa:xb], wm[..., 0])
-                Ink[ya:yb, xa:xb] |= e["core"][ya - top:yb - top, xa - left:xb - left]
-                ys, xs = np.nonzero(e["core"])
-                box = [int(left + xs.min()), int(top + ys.min()), int(left + xs.max() + 1), int(top + ys.max() + 1)]
-                boxes.append(box)
-                rec["lines"].append({"line_id": l["line_id"], "shelfmark": shelf, "text": l["text"],
-                                     "label_rule": "exact_source_text", "region": col["id"], "role": "main",
-                                     "box": box, "baseline_y": round(float(base_y), 1),
-                                     "reading_index": reading, "license": "CC-BY-4.0 (CATMuS/medieval)"})
-                reading += 1
-                placed = True
+
+    def place(e2, x0, x1, base_y, align="left"):
+        """Put a sliced/scaled ink map on the page, aligned in [x0, x1] (left/center/right); return its box."""
+        nonlocal P
+        c = np.where(e2["core"].any(0))[0]
+        ink_w = c[-1] + 1 - c[0]
+        x_left = {"left": x0, "center": (x0 + x1 - ink_w) / 2, "right": x1 - ink_w}[align]
+        top = int(round(base_y - e2["band"][1]))
+        left = int(round(x_left - c[0]))
+        h, w = e2["w"].shape
+        ya, xa, yb, xb = max(0, top), max(0, left), min(H, top + h), min(W, left + w)
+        if yb <= ya or xb <= xa:
+            return None
+        wm = e2["w"][ya - top:yb - top, xa - left:xb - left, None]
+        rt = vary_ink(e2, rng, cfg)[ya - top:yb - top, xa - left:xb - left]
+        P[ya:yb, xa:xb] *= 1 - wm * (1 - rt)
+        Wmap[ya:yb, xa:xb] = np.maximum(Wmap[ya:yb, xa:xb], wm[..., 0])
+        Ink[ya:yb, xa:xb] |= e2["core"][ya - top:yb - top, xa - left:xb - left]
+        ys, xs = np.nonzero(e2["core"])
+        return [int(left + xs.min()), int(top + ys.min()), int(left + xs.max() + 1), int(top + ys.max() + 1)]
+
+    def fits(block, c, bw, n_short, n_done):
+        """Return (scale, pieces) if candidate c can fill one row of block, else None."""
+        e, l = c["e"], c["l"]
+        smin, smax = block.get("scale_range", [1.0, 1.0])
+        if smin == smax == 1.0:
+            # scale_range [1, 1] = native size, only if x-height is within xh_tol of the block's
+            lo, hi = block.get("xh_tol", [0.85, 1.15])
+            s = 1.0
+            if not lo <= e["xh"] / block["xh"] <= hi:
+                return None
+        else:
+            s = block["xh"] / e["xh"]            # uniform scale to the block x-height
+            if not smin <= s <= smax:
+                return None
+        if block.get("cut", False):
+            pieces = list(line_pieces(l, e, bw, s, block.get("fill_min", 0.75)))
+            return (s, pieces) if pieces else None
+        wpx = c["w"] * s
+        if wpx > bw:
+            return None
+        # justified block: >= fill_min of the row, except a paragraph end (text ends in . ; :),
+        # and those at most 1 in 8 rows, as on the real codex
+        if wpx < block.get("fill_min", 0.9) * bw:
+            if not (l["text"].rstrip()[-1:] in ".;:" and n_short < 0.125 * (n_done + 1)):
+                return None
+        return s, [(l["text"], (0, len(l["text"])), 0, e["core"].shape[1])]
+
+    def fill(block, rows, x0, x1):
+        """Fill the given baselines of one block from its pool; return the placed line records."""
+        nonlocal reading
+        out, pending, n_short = [], [], 0
+        pool = pools[block["codex"]]
+        bw = x1 - x0
+        for base_y in rows:
+            if not pending:
+                for i, c in enumerate(pool):
+                    f = fits(block, c, bw, n_short, len(out))
+                    if f:
+                        pool.pop(i)
+                        s, pieces = f
+                        pending = [(c, s, pc) for pc in pieces]
+                        break
+            if not pending:
+                return out
+            c, s, (label, span, px0, px1) = pending.pop(0)
+            l, e = c["l"], c["e"]
+            e2 = slice_scale(e, px0, px1, s)
+            if not e2["core"].any():
+                continue
+            box = place(e2, x0, x1, base_y, block.get("align", "left"))
+            if box is None:
+                continue
+            n_short += (box[2] - box[0]) < block.get("fill_min", 0.9) * bw
+            exact = span == (0, len(l["text"]))
+            r = {"line_id": l["line_id"], "shelfmark": lay["note_codex"] if block["codex"] == "note" else shelf,
+                 "catmus_zone": {"note": "MarginTextZone", "head": "RunningTitleZone", "number": "NumberingZone"}.get(block["codex"], "MainZone"),
+                 "text": label, "char_span": list(span),
+                 "label_rule": "exact_source_text" if exact else "exact_substring_at_verified_spaces",
+                 "region": block["id"], "role": block["role"], "box": box, "baseline_y": round(float(base_y), 1),
+                 "scale": float(s), "crop_px": [int(px0), int(px1)], "reading_index": reading,
+                 "license": "CC-BY-4.0 (CATMuS/medieval)"}
+            rec["lines"].append(r)
+            out.append(r)
+            reading += 1
+        return out
+
+    def region(bid, role, placed, extra=None):
+        """Record a region's box (union of its line boxes) in reading order."""
+        if not placed:
+            return
+        bx = [min(p["box"][0] for p in placed), min(p["box"][1] for p in placed),
+              max(p["box"][2] for p in placed), max(p["box"][3] for p in placed)]
+        rec["regions"][bid] = dict({"role": role, "box": bx, "n_lines": len(placed)}, **(extra or {}))
+        rec["region_order"].append(bid)
+
+    for b in [b for b in blocks if b["role"] != "note"]:
+        region(b["id"], b["role"], fill(b, b["rows"], b["x0"], b["x1"]))
+
+    # margin notes: 1-4 short notes in the outer margin, each beside a random main line (its anchor)
+    slot = lay.get("note_slot")
+    if slot and "note" in pools:
+        mains = [r for r in rec["lines"] if r["role"] == "main"]
+        x0, x1 = (slot["x0"], slot["x1"]) if recto else (W - slot["x1"], W - slot["x0"])
+        used_y = []
+        for k in range(int(rng.randint(1, 4))):
+            if not mains:
                 break
-            if not placed:
-                break
-        if boxes:
-            rec["regions"][col["id"]] = {"role": "main", "box": [min(b[0] for b in boxes), min(b[1] for b in boxes),
-                                                                  max(b[2] for b in boxes), max(b[3] for b in boxes)]}
+            anchor = rng.choice(mains)
+            y0 = anchor["baseline_y"]
+            nrows = rng.randint(1, 3)
+            rows = [y0 + i * slot["pitch"] for i in range(nrows)]
+            if any(abs(y0 - u) < (nrows + 2) * slot["pitch"] for u in used_y) or rows[-1] > H * 0.9:
+                continue
+            nb = {"id": f"note_{k}", "role": "note", "codex": "note", "xh": slot["xh"],
+                  "scale_range": slot.get("scale_range", [0.4, 1.6]), "fill_min": 0.0, "cut": True}
+            placed = fill(nb, rows, x0, x1)
+            if placed:
+                used_y.append(y0)
+                region(nb["id"], "note", placed, {"anchor_line_reading_index": anchor["reading_index"]})
+                rec["links"].append({"type": "note_to_line", "from": nb["id"], "to_reading_index": anchor["reading_index"],
+                                     "to_region": anchor["region"]})
+
+    rec["source_rejected"] = counts
+    rec["unused_in_pool"] = {k: len(v) for k, v in pools.items()}
     # GOTCHA: full leaf grain on top of the transferred zone doubled the grain (1.20 of real,
     # 2026-12-01). Zero there read as too smooth to Shardul, so it is 40% inside the zone.
     # page-wide ink shadow from the measured profile, scaled by halo_gain, applied only where the
@@ -793,8 +1025,6 @@ def build(layout, seed):
     shade = 1 - cfg["halo_gain"] * (1 - prof[D])
     P *= (1 - (1 - Wmap) * (1 - shade))[..., None]
     rec["shadow_profile"] = [round(float(v), 4) for v in prof]
-    recto = rng.random() < 0.5
-    rec["recto"] = recto
     dirt = None
     if lay.get("texture_scans"):
         tiles = scan_dirt_bank([ROOT / p for p in lay["texture_scans"]], lay.get("texture_scale", 1.0), rng)
@@ -807,6 +1037,29 @@ def build(layout, seed):
     img = np.clip(P + cfg["grain_gain"] * grain * (1 - 0.6 * Wmap[..., None]), 0, 255).astype(np.uint8)
     rec["variation"] = cfg
     return img, rec
+
+
+def draw_block_ruling(P, blocks, rng):
+    """Rule a block layout: per main/gloss block, a vertical rule at each side over the block's
+    rows, and a horizontal rule under each row plus one above the first.
+
+    Same measured lead style as draw_ruling (rule_line). Gloss rows get their own, closer ruling,
+    as on glossed books where gloss and text are ruled separately.
+    """
+    depth = rng.uniform(0.13, 0.21)
+    for b in blocks:
+        if b["role"] not in ("main", "gloss") or not b["rows"]:
+            continue
+        xh = b["xh"]
+        rows = b["rows"]
+        pitch = float(np.median(np.diff(rows))) if len(rows) > 1 else 2.3 * xh
+        lx, rx = b["x0"] - 0.3 * xh, b["x1"] + 0.3 * xh
+        y_top, y_bot = rows[0] - pitch - 0.5 * xh, rows[-1] + 0.6 * xh
+        for v in (lx, rx):
+            rule_line(P, v, (int(y_top), int(y_bot)), "v", rng, depth * rng.uniform(0.85, 1.1))
+        for y in [rows[0] - pitch] + list(rows):
+            rule_line(P, y + 1, (lx - 0.1 * xh, rx + 0.1 * xh), "h", rng, depth * rng.uniform(0.8, 1.1))
+    return {"depth": round(depth, 3), "scheme": "per_block"}
 
 
 def leaf_on_border(img, rng, margin_frac=0.015):
@@ -849,14 +1102,9 @@ def leaf_on_border(img, rng, margin_frac=0.015):
     return np.clip(out, 0, 255).astype(np.uint8), (m, m)
 
 
-def main():
-    """CLI: build one page from --layout with --seed and write PNG + JSON to synth/out."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--layout", required=True)
-    ap.add_argument("--seed", type=int, default=1)
-    a = ap.parse_args()
-    img, rec = build(a.layout, a.seed)
-    img, (dx, dy) = leaf_on_border(img, random.Random(a.seed + 7))
+def finish_page(img, rec, seed):
+    """Put the leaf on its border, shift every box by the margin, and return (canvas, rec)."""
+    img, (dx, dy) = leaf_on_border(img, random.Random(seed + 7))
     for l in rec["lines"]:
         l["box"] = [l["box"][0] + dx, l["box"][1] + dy, l["box"][2] + dx, l["box"][3] + dy]
         l["baseline_y"] = round(l["baseline_y"] + dy, 1)
@@ -864,12 +1112,32 @@ def main():
         r["box"] = [r["box"][0] + dx, r["box"][1] + dy, r["box"][2] + dx, r["box"][3] + dy]
     rec["leaf_offset"] = [dx, dy]
     rec["size"] = [img.shape[1], img.shape[0]]
-    OUTDIR.mkdir(parents=True, exist_ok=True)
+    return img, rec
+
+
+def save_page(img, rec, outdir, name):
+    """Write <name>.png, <name>.json (our record) and <name>.xml (PAGE 2019) into outdir."""
+    sys.path.insert(0, str(ROOT / "synth"))  # -I (isolated) runs do not put the script dir on sys.path
+    import pagexml
+    outdir.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(outdir / f"{name}.png"), img)
+    (outdir / f"{name}.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False))
+    (outdir / f"{name}.xml").write_text(pagexml.to_page_xml(rec, f"{name}.png"), encoding="utf-8")
+
+
+def main():
+    """CLI: build one page from --layout with --seed and write PNG + JSON + PAGE XML to synth/out."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--layout", required=True)
+    ap.add_argument("--seed", type=int, default=1)
+    a = ap.parse_args()
+    img, rec = build(a.layout, a.seed)
+    img, rec = finish_page(img, rec, a.seed)
     name = f"{rec['page']}_s{a.seed}"
-    cv2.imwrite(str(OUTDIR / f"{name}.png"), img)
-    (OUTDIR / f"{name}.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False))
-    print(json.dumps({"page": name, "lines": len(rec["lines"]), "skipped": rec["skipped"],
-                      "regions": list(rec["regions"])}, indent=1))
+    save_page(img, rec, OUTDIR, name)
+    print(json.dumps({"page": name, "lines": len(rec["lines"]), "rejected": rec["source_rejected"],
+                      "unused": rec["unused_in_pool"],
+                      "regions": {k: v["n_lines"] for k, v in rec["regions"].items()}}))
 
 
 if __name__ == "__main__":

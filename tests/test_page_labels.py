@@ -5,10 +5,14 @@ directly. It builds one Saint-Omer page with synth.page.build() and verifies:
 - every placed line's label is byte-identical to its source CATMuS row text (L2 = exact source);
 - every line comes from a codex split.json marks train;
 - no line is used twice on the page;
-- every ink spot (a blemish) is at least 12 px from all placed ink, so no letter is touched.
+- every ink spot (a blemish) is at least 12 px from all placed ink, so no letter is touched;
+- on block layouts: every region in the reading order exactly once, reading indices contiguous,
+  note links point at real main lines, and no two region boxes overlap;
+- the PAGE XML export validates against schema/pagecontent_2019-07-15.xsd (when xmllint exists).
+Covers the two fixed layouts plus one generated layout of each kind (one_col, two_col, glossed).
 
 Run: ./.venv/bin/python -I tests/test_page_labels.py   (exit 0 = all checks passed)
-Needs data/raw/catmus_medieval and split/split.json, CPU only, about 20 s.
+Needs data/raw/catmus_medieval and split/split.json, CPU only, about 4 min.
 """
 
 import json
@@ -22,18 +26,30 @@ import pyarrow.parquet as pq
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "synth"))
 import page as PG  # noqa: E402
+import pagexml  # noqa: E402
+import hands as HS  # noqa: E402
+import make_layout as ML  # noqa: E402
+import random
+import shutil
+import subprocess
 
 
-def main():
-    """Build a page, then run each check and exit non-zero on the first failure."""
-    img, rec = PG.build(str(ROOT / "synth" / "layouts" / "saintomer_two_col.json"), 11)
+def check(layout, seed):
+    """Build one page from `layout` (a file name in synth/layouts or a layout dict), then run every
+    check; raise AssertionError on the first failure."""
+    img, rec = PG.build(layout if isinstance(layout, dict) else str(ROOT / "synth" / "layouts" / layout), seed)
+    if isinstance(layout, dict):
+        layout = layout["name"]
     role = json.load(open(ROOT / "split" / "split.json"))["role"]
     texts = {}
     for l in rec["lines"]:
         f, row = l["line_id"].split("#")
         if f not in texts:
             texts[f] = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["text"]).column("text").to_pylist()
-        assert l["text"] == texts[f][int(row)], f"label drifted from source for {l['line_id']}"
+        c0, c1 = l["char_span"]
+        assert l["text"] == texts[f][int(row)][c0:c1], f"label is not the exact source span for {l['line_id']}"
+        if l["label_rule"] == "exact_source_text":
+            assert l["text"] == texts[f][int(row)], f"whole-line label drifted for {l['line_id']}"
         assert role.get(l["shelfmark"]) == "train", f"non-train ink: {l['shelfmark']}"
     ids = [l["line_id"] for l in rec["lines"]]
     assert len(ids) == len(set(ids)), "a source line was placed twice"
@@ -46,6 +62,8 @@ def main():
         f, row = l["line_id"].split("#")
         im = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["im"]).column("im")[int(row)].as_py()
         e = PG.extract(cv2.imdecode(np.frombuffer(im["bytes"], np.uint8), cv2.IMREAD_COLOR))
+        px0, px1 = l.get("crop_px", [0, e["core"].shape[1]])
+        e = PG.slice_scale(e, px0, px1, l.get("scale", 1.0))   # rebuild exactly what was placed (gloss is scaled)
         ys, xs = np.nonzero(e["core"])
         top, left = l["box"][1] - ys.min(), l["box"][0] - xs.min()
         yy, xx = ys + top, xs + left
@@ -56,7 +74,48 @@ def main():
     for b in spots:
         x, y = b["at"]
         assert D[y, x] >= 12, f"ink spot at {b['at']} is {D[y, x]:.1f} px from writing"
-    print(f"OK: {len(ids)} lines exact-labelled, train-only, unique; {len(spots)} ink spots clear of writing")
+    # layout labels: every region appears once in reading order, line reading indices run 0..n-1,
+    # each line's region exists, each note link points at a real main line
+    order = rec.get("region_order", [])
+    if order:
+        assert sorted(order) == sorted(rec["regions"]) and len(order) == len(set(order)), "region order != regions"
+        assert sorted(l["reading_index"] for l in rec["lines"]) == list(range(len(rec["lines"]))), "reading index gap"
+        assert all(l["region"] in rec["regions"] for l in rec["lines"]), "line in unknown region"
+        by_idx = {l["reading_index"]: l for l in rec["lines"]}
+        for lk in rec["links"]:
+            assert lk["from"] in rec["regions"] and by_idx[lk["to_reading_index"]]["role"] == "main", f"bad link {lk}"
+        # region boxes of different roles must not overlap (gloss over text = unreadable page)
+        rs = list(rec["regions"].items())
+        for i, (a, ra) in enumerate(rs):
+            for b, rb in rs[i + 1:]:
+                A, B = ra["box"], rb["box"]
+                inter = max(0, min(A[2], B[2]) - max(A[0], B[0])) * max(0, min(A[3], B[3]) - max(A[1], B[1]))
+                assert inter == 0, f"regions {a} and {b} overlap"
+    # PAGE XML must validate against the pinned 2019 schema (xmllint ships with macOS and most Linux)
+    xml = ROOT / "synth" / "out" / "_test_page.xml"
+    xml.parent.mkdir(parents=True, exist_ok=True)
+    xml.write_text(pagexml.to_page_xml(rec, "_test_page.png"), encoding="utf-8")
+    if shutil.which("xmllint"):
+        r = subprocess.run(["xmllint", "--noout", "--schema", str(ROOT / "schema" / "pagecontent_2019-07-15.xsd"), str(xml)],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, f"PAGE XML invalid: {r.stderr[-400:]}"
+    print(f"OK {layout}: {len(ids)} lines exact-labelled, train-only, unique; {len(spots)} ink spots clear; "
+          f"{len(order)} regions in order, {len(rec.get('links', []))} links valid")
+
+
+def main():
+    """Run the checks on the fixed layouts, then on one generated layout of each kind."""
+    check("saintomer_two_col.json", 11)
+    check("maz915_glossed.json", 11)
+    st = HS.stats()
+    hands, notes = HS.eligible_hands(st), HS.note_hands(st)
+    scans = json.load(open(ROOT / "synth" / "layouts" / "saintomer_two_col.json"))["texture_scans"]
+    rng = random.Random(5)
+    for kind in ML.KINDS:
+        pool = [h for h in hands if kind != "glossed" or st[h]["main_lines"] * st[h]["usable_frac"] >= 250]
+        hand = rng.choice(pool)
+        lay = ML.build_layout(st[hand], rng.choice([n for n in notes if n != hand]), kind, rng, scans, f"test_{kind}")
+        check(lay, 11)
 
 
 if __name__ == "__main__":
