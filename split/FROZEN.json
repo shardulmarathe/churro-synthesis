@@ -1,0 +1,20 @@
+{
+ "frozen_on": "2026-12-01",
+ "frozen_by": "Shardul (approved in session)",
+ "split_json_sha256": "75e0c6a3ff164ff712d52db337b214e9b766d2ab99bc365466ad299c54bf2a44",
+ "registry_books_csv_sha256": "c9f979c2efb4d769aad1713f096f705388e67b426bdf7a196bebf4761f20f1e9",
+ "code_commit": "17005a7",
+ "seed": "20261201",
+ "books": {
+  "test": 16,
+  "dev": 10,
+  "train": 85,
+  "excluded": 11,
+  "excluded_textdup": 2
+ },
+ "eval_lines_sampled": {
+  "test": 1518,
+  "dev": 966
+ },
+ "rule": "Never redrawn after any score is seen unless Shardul decides. Any change to registry rules that would move a book must be recorded here as a new, dated freeze, never by editing this one."
+}
