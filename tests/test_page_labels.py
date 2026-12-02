@@ -9,10 +9,13 @@ directly. It builds one Saint-Omer page with synth.page.build() and verifies:
 - on block layouts: every region in the reading order exactly once, reading indices contiguous,
   note links point at real main lines, and no two region boxes overlap;
 - the PAGE XML export validates against schema/pagecontent_2019-07-15.xsd (when xmllint exists).
-Covers the two fixed layouts plus one generated layout of each kind (one_col, two_col, glossed).
+Covers the two fixed layouts plus one generated layout of each kind (one_col, two_col, glossed),
+and one glossed_real page, whose gloss lines must be that same book's MarginTextZone rows and
+whose main lines must be its MainZone DefaultLine rows (read back from the source parquet).
 
 Run: ./.venv/bin/python -I tests/test_page_labels.py   (exit 0 = all checks passed)
-Needs data/raw/catmus_medieval and split/split.json, CPU only, about 4 min.
+Needs data/raw/catmus_medieval and split/split.json, CPU only, about 9 min (8:45 on 2026-12-01 with the
+glossed_real page from Bamberg, a 7,000 px wide leaf; plus a one-off gloss_stats measurement if uncached).
 """
 
 import json
@@ -36,7 +39,7 @@ import subprocess
 
 def check(layout, seed):
     """Build one page from `layout` (a file name in synth/layouts or a layout dict), then run every
-    check; raise AssertionError on the first failure."""
+    check; raise AssertionError on the first failure. Returns the page record for kind-specific checks."""
     img, rec = PG.build(layout if isinstance(layout, dict) else str(ROOT / "synth" / "layouts" / layout), seed)
     if isinstance(layout, dict):
         layout = layout["name"]
@@ -101,6 +104,34 @@ def check(layout, seed):
         assert r.returncode == 0, f"PAGE XML invalid: {r.stderr[-400:]}"
     print(f"OK {layout}: {len(ids)} lines exact-labelled, train-only, unique; {len(spots)} ink spots clear; "
           f"{len(order)} regions in order, {len(rec.get('links', []))} links valid")
+    return rec
+
+
+def check_real_gloss(rec):
+    """glossed_real contract: gloss = the main book's own margin commentary, main = its main text.
+
+    Reads each placed line's CATMuS region and line_type back from its parquet row, so a page whose
+    gloss came from another book, or from MainZone lines, or whose main column took interlinear
+    glosses, fails here even though its labels are exact. Called by main() on one generated page.
+    """
+    meta = {}
+    n = {"gloss": 0, "main": 0}
+    for l in rec["lines"]:
+        f, row = l["line_id"].split("#")
+        if f not in meta:
+            meta[f] = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f,
+                                    columns=["shelfmark", "region", "line_type"]).to_pylist()
+        m = meta[f][int(row)]
+        if l["role"] == "gloss":
+            assert m["shelfmark"] == rec["main_codex"] and m["region"] == "MarginTextZone" == l["catmus_zone"], \
+                f"gloss line {l['line_id']} is not the main book's own margin text: {m}"
+        elif l["role"] == "main":
+            assert m["shelfmark"] == rec["main_codex"] and m["region"] == "MainZone" and m["line_type"] == "DefaultLine", \
+                f"main line {l['line_id']} is not a main-text line of the main book: {m}"
+        n[l["role"]] = n.get(l["role"], 0) + 1
+    assert n["gloss"] > 0 and n["main"] > 0, f"glossed_real page lacks a main or gloss line: {n}"
+    print(f"OK glossed_real sources: {n['main']} main lines MainZone/DefaultLine and {n['gloss']} gloss lines "
+          f"MarginTextZone, all from {rec['main_codex']}")
 
 
 def main():
@@ -116,6 +147,13 @@ def main():
         hand = rng.choice(pool)
         lay = ML.build_layout(st[hand], rng.choice([n for n in notes if n != hand]), kind, rng, scans, f"test_{kind}")
         check(lay, 11)
+    # glossed_real is not in ML.KINDS (batches never draw it), so it is checked separately and last,
+    # which leaves the rng draws for the three kinds above unchanged
+    gs = HS.gloss_stats(st)
+    hand = rng.choice(HS.real_gloss_hands(st, gs))
+    lay = ML.build_layout(st[hand], rng.choice([n for n in notes if n != hand]), ML.REAL_GLOSS, rng, scans,
+                          "test_glossed_real", gloss=gs[hand])
+    check_real_gloss(check(lay, 11))
 
 
 if __name__ == "__main__":

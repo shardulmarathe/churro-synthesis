@@ -30,6 +30,13 @@ import page as PG  # noqa: E402
 
 CACHE = ROOT / "synth" / "out" / "hand_stats.json"
 LOCKED = ROOT / "registry" / "inputs" / "locked_ocrjit_catmus_test.txt"
+GLOSS_CACHE = ROOT / "synth" / "out" / "gloss_stats.json"
+REAL_MAIN_TYPES = ("DefaultLine",)   # glossed_real main column: main text only, no interlinear glosses
+REAL_MIN_MARGIN = 150   # usable margin lines (lead's brief, 2026-12-01); also the raw-count pre-filter in gloss_stats()
+REAL_MIN_MAIN = 100     # usable main DefaultLine lines
+# blank-paper positions tried per crop for glossed_real grain (page.paper_bank `tries`; 12 elsewhere).
+# St. Gallen crops are tight: 12 tries gave 12-19 patches, below page.py's 50; 200 gave 112-298.
+REAL_GRAIN_TRIES = 200
 
 
 def zone_counts():
@@ -42,16 +49,17 @@ def zone_counts():
     return c
 
 
-def count_patches(src):
+def count_patches(src, tries=12):
     """Most blank grain patches found at any of page.py's fallback sizes (24, 16, 12 px).
 
     page.build() falls back to smaller patches for tight crops, so eligibility must use the best
     size. Counting only the first size that yields any patch failed Mazarine 915 (3 at 24 px).
+    `tries` must match what page.build() will use: 12, or REAL_GRAIN_TRIES for glossed_real.
     """
     best = 0
     for size in (24, 16, 12):
         try:
-            best = max(best, len(PG.paper_bank(src, random.Random(0), size=size, min_patches=1)[1]))
+            best = max(best, len(PG.paper_bank(src, random.Random(0), size=size, min_patches=1, tries=tries)[1]))
         except SystemExit:
             continue
     return best
@@ -131,6 +139,100 @@ def eligible_hands(st):
     return sorted(out)
 
 
+def usable(lines):
+    """Run page.build() prepare()'s rejections on source lines; return [x-height, ink width] per usable line.
+
+    Same three rejections as prepare(): no ink, extra writing, lost faint ink. So a count here is
+    the number of lines a real-gloss page can actually draw from that pool. Used by measure_gloss().
+    """
+    out = []
+    for l in lines:
+        e = PG.extract(l["img"])
+        if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]) or e["lost_faint"] > 0:
+            continue
+        c = np.where(e["core"].any(0))[0]
+        out.append([float(e["xh"]), int(c[-1] + 1 - c[0])])
+    return out
+
+
+def measure_gloss(shelfmark):
+    """Measure one candidate real-gloss codex: its main-text lines and its own margin commentary.
+
+    Main = MainZone DefaultLine only. The interlinear glosses that CATMuS also files under MainZone
+    are left out, as page.build() leaves them out of a glossed_real main column. Gloss = every
+    MarginTextZone line. Every line is measured, not a sample: these books have at most ~2,300.
+    Returns counts, usable counts, median x-heights, width percentiles [p20, p50, p80, p95] and the
+    per-line [xh, width] lists, from which make_layout.build_layout() sizes the glossed_real columns
+    and caps their rows. Called by gloss_stats().
+    """
+    main_src = PG.load_codex(shelfmark, line_types=REAL_MAIN_TYPES)
+    gloss_src = PG.load_codex(shelfmark, regions=("MarginTextZone",))
+    main, gloss = usable(main_src), usable(gloss_src)
+    pct = lambda v, q: [float(x) for x in np.percentile(v, q)] if v else None
+    return {"shelfmark": shelfmark,
+            "main_lines": len(main_src), "main_usable": len(main),
+            "main_xh": float(np.median([x for x, _ in main])) if main else None,
+            "main_width_p": pct([w for _, w in main], [20, 50, 80, 95]),
+            "gloss_lines": len(gloss_src), "gloss_usable": len(gloss),
+            "gloss_xh": float(np.median([x for x, _ in gloss])) if gloss else None,
+            "gloss_xh_p": pct([x for x, _ in gloss], [10, 90]),
+            "gloss_width_p": pct([w for _, w in gloss], [20, 50, 80, 95]),
+            "grain_patches_main": count_patches(main_src),
+            "grain_patches": count_patches(main_src + gloss_src, tries=REAL_GRAIN_TRIES),
+            "main_xw": main, "gloss_xw": gloss}
+
+
+def gloss_stats(st, refresh=False):
+    """Return {shelfmark: measure_gloss() stats} for the real-gloss candidates, cached in GLOSS_CACHE.
+
+    Candidates are train codices in `st` (the hand_stats cache) with at least REAL_MIN_MARGIN raw
+    MarginTextZone lines, minus the locked test books. Usable <= raw, so no book below that can
+    pass, and only these few (3 on 2026-12-01) are measured. Measuring takes minutes, mostly
+    page.load_codex reading every parquet file. Read by make_layout, tests and the CLI below.
+    """
+    if GLOSS_CACHE.exists() and not refresh:
+        return json.loads(GLOSS_CACHE.read_text())
+    lk = locked()
+    out = {}
+    for s in sorted(s for s, h in st.items() if h["margin_notes"] >= REAL_MIN_MARGIN and s not in lk):
+        try:
+            out[s] = measure_gloss(s)
+        except SystemExit:
+            continue  # load_codex refused it (not train, or not eligible_ink)
+        print(json.dumps({k: v for k, v in out[s].items() if not k.endswith("_xw")}, ensure_ascii=False), flush=True)
+    GLOSS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    GLOSS_CACHE.write_text(json.dumps(out, ensure_ascii=False))
+    return out
+
+
+def real_gloss_hands(st, gs):
+    """Codices usable for a glossed_real page: a real glossed book whose margin commentary is ink.
+
+    Rules (2026-12-01, lead's brief; counts measured with usable(), i.e. page.py's rejections):
+    - split role train AND registry eligible_ink, checked here directly rather than trusted from
+      the cache; never a locked OCR-JIT test book (BnF lat. 7499 is one, with 2,796 margin lines);
+    - >= REAL_MIN_MARGIN usable margin lines and >= REAL_MIN_MAIN usable main (DefaultLine) lines;
+    - paper chroma >= 10 and main x-height 18-60 px, as in eligible_hands();
+    - >= 50 grain patches over main + margin crops at REAL_GRAIN_TRIES, which is what page.build()
+      draws a glossed_real page's grain from (it exits below 50).
+    No line-width consistency rule: gloss columns are ragged by design, and main DefaultLine widths
+    are already consistent once interlinear lines are out (p20 >= 0.86 p80 in all three candidates).
+    """
+    import csv
+    role = json.load(open(ROOT / "split" / "split.json"))["role"]
+    ink = {r["shelfmark"]: r.get("eligible_ink") == "1" for r in csv.DictReader(open(ROOT / "registry" / "books.csv", encoding="utf-8"))}
+    lk = locked()
+    out = []
+    for s, g in gs.items():
+        h = st.get(s)
+        if s in lk or role.get(s) != "train" or not ink.get(s) or not h or not g["main_xh"]:
+            continue
+        if (g["gloss_usable"] >= REAL_MIN_MARGIN and g["main_usable"] >= REAL_MIN_MAIN and (h["paper_chroma"] or 0) >= 10
+                and 18 <= g["main_xh"] <= 60 and g["grain_patches"] >= 50):
+            out.append(s)
+    return sorted(out)
+
+
 def note_hands(st):
     """Codices usable as a margin-note hand: >= 40 real MarginTextZone lines, colour, not locked."""
     lk = locked()
@@ -151,3 +253,10 @@ if __name__ == "__main__":
               f"head {h['running_title']:3d} num {h['numbering']:3d}  {s}")
     for s in notes:
         print(f"  NOTE {st[s]['margin_notes']:4d} lines  {s}")
+    if "--gloss" in sys.argv:  # real glossed books for the glossed_real kind (measures ~3 books if uncached)
+        gs = gloss_stats(st, refresh="--refresh-gloss" in sys.argv)
+        real = real_gloss_hands(st, gs)
+        for s, g in sorted(gs.items()):
+            print(f"  {'REAL_GLOSS' if s in real else 'rejected  '} main {g['main_usable']:4d}/{g['main_lines']:4d} "
+                  f"margin {g['gloss_usable']:4d}/{g['gloss_lines']:4d} xh {g['main_xh']:.0f}/{g['gloss_xh']:.0f} "
+                  f"grain {g['grain_patches']:3d} (main only {g['grain_patches_main']:3d})  {s}")
