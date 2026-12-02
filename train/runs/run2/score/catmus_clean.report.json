@@ -1,0 +1,1014 @@
+{
+  "policy_notice": "DO NOT use this scorer to rescore the locked OCR-JIT Clm or CATMuS tests, or any number already reported, unless explicitly approved later as a separately labelled side-by-side rescore.",
+  "scorer": "eval_v1",
+  "metric": "trim_letter_cer",
+  "n_items": 618,
+  "n_books": 7,
+  "per_model": {
+    "base": {
+      "n_items": 618,
+      "trim_letter_cer": 0.197796,
+      "untrimmed_letter_cer": 0.197796,
+      "trim_diplomatic_raw_cer": 0.283392,
+      "untrimmed_diplomatic_raw_cer": 0.283392,
+      "trim_skel_cer": 0.190694,
+      "untrimmed_skel_cer": 0.190694,
+      "trim_letter_d": 4147,
+      "trim_letter_n": 20966,
+      "trim_raw_d": 7530,
+      "trim_raw_n": 26571,
+      "length_cap_count": 2,
+      "length_cap_rate": 0.003236,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": false,
+      "native_parse_counts": {
+        "empty": 1,
+        "lines": 616,
+        "lines_partial_unclosed": 1
+      }
+    },
+    "real": {
+      "n_items": 618,
+      "trim_letter_cer": 0.136173,
+      "untrimmed_letter_cer": 0.136173,
+      "trim_diplomatic_raw_cer": 0.179933,
+      "untrimmed_diplomatic_raw_cer": 0.179933,
+      "trim_skel_cer": 0.130581,
+      "untrimmed_skel_cer": 0.130581,
+      "trim_letter_d": 2855,
+      "trim_letter_n": 20966,
+      "trim_raw_d": 4781,
+      "trim_raw_n": 26571,
+      "length_cap_count": 0,
+      "length_cap_rate": 0.0,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 618
+      }
+    },
+    "synth": {
+      "n_items": 618,
+      "trim_letter_cer": 0.13126,
+      "untrimmed_letter_cer": 0.13126,
+      "trim_diplomatic_raw_cer": 0.176772,
+      "untrimmed_diplomatic_raw_cer": 0.183772,
+      "trim_skel_cer": 0.125629,
+      "untrimmed_skel_cer": 0.125629,
+      "trim_letter_d": 2752,
+      "trim_letter_n": 20966,
+      "trim_raw_d": 4697,
+      "trim_raw_n": 26571,
+      "length_cap_count": 1,
+      "length_cap_rate": 0.001618,
+      "trimmed_count": 1,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 617,
+        "unclosed_line": 1
+      }
+    },
+    "synthonly": {
+      "n_items": 618,
+      "trim_letter_cer": 0.172184,
+      "untrimmed_letter_cer": 0.179338,
+      "trim_diplomatic_raw_cer": 0.215799,
+      "untrimmed_diplomatic_raw_cer": 0.228821,
+      "trim_skel_cer": 0.165159,
+      "untrimmed_skel_cer": 0.177477,
+      "trim_letter_d": 3610,
+      "trim_letter_n": 20966,
+      "trim_raw_d": 5734,
+      "trim_raw_n": 26571,
+      "length_cap_count": 1,
+      "length_cap_rate": 0.001618,
+      "trimmed_count": 2,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "body_fallback": 2,
+        "lines": 615,
+        "unclosed_line": 1
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 20966.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.13126,
+      "point_cer_b": 0.136173,
+      "diff": -0.004913,
+      "boot_mean_diff": -0.00508,
+      "ci95": [
+        -0.008797,
+        -0.002384
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 7,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.022336,
+          "cer_b": 0.023127,
+          "diff_a_minus_b": -0.000791
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.218545,
+          "cer_b": 0.221228,
+          "diff_a_minus_b": -0.002683
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.223962,
+          "cer_b": 0.230671,
+          "diff_a_minus_b": -0.006709
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.201526,
+          "cer_b": 0.216147,
+          "diff_a_minus_b": -0.014622
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.279544,
+          "cer_b": 0.292359,
+          "diff_a_minus_b": -0.012814
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.022933,
+          "cer_b": 0.025017,
+          "diff_a_minus_b": -0.002085
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.061803,
+          "cer_b": 0.06552,
+          "diff_a_minus_b": -0.003717
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": -0.006224,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.005337,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.004597,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.004125,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.00403,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.005121,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.005221
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 1,
+      "holm_multiplier": 4,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.0125,
+      "ci_holm": [
+        -0.009924,
+        -0.001842
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 20966.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.172184,
+      "point_cer_b": 0.136173,
+      "diff": 0.036011,
+      "boot_mean_diff": 0.036965,
+      "ci95": [
+        0.019286,
+        0.059261
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 0,
+      "n_books_b_better": 7,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.030045,
+          "cer_b": 0.023127,
+          "diff_a_minus_b": 0.006918
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.280262,
+          "cer_b": 0.221228,
+          "diff_a_minus_b": 0.059034
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.260703,
+          "cer_b": 0.230671,
+          "diff_a_minus_b": 0.030032
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.301971,
+          "cer_b": 0.216147,
+          "diff_a_minus_b": 0.085823
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.367347,
+          "cer_b": 0.292359,
+          "diff_a_minus_b": 0.074988
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.044475,
+          "cer_b": 0.025017,
+          "diff_a_minus_b": 0.019458
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.090381,
+          "cer_b": 0.06552,
+          "diff_a_minus_b": 0.024861
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": 0.045263,
+        "Graz, Universitätsbibliothek, Ms. 1265": 0.031626,
+        "Oxford, Christ Church Archives, D&C VI.1": 0.03706,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": 0.03197,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": 0.031656,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": 0.037231,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": 0.038891
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 2,
+      "holm_multiplier": 3,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.016667,
+      "ci_holm": [
+        0.016152,
+        0.064397
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 20966.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.172184,
+      "point_cer_b": 0.197796,
+      "diff": -0.025613,
+      "boot_mean_diff": -0.02608,
+      "ci95": [
+        -0.04402,
+        -0.012062
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 7,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.030045,
+          "cer_b": 0.036371,
+          "diff_a_minus_b": -0.006325
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.280262,
+          "cer_b": 0.335122,
+          "diff_a_minus_b": -0.05486
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.260703,
+          "cer_b": 0.296166,
+          "diff_a_minus_b": -0.035463
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.301971,
+          "cer_b": 0.371265,
+          "diff_a_minus_b": -0.069294
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.367347,
+          "cer_b": 0.385857,
+          "diff_a_minus_b": -0.01851
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.044475,
+          "cer_b": 0.047255,
+          "diff_a_minus_b": -0.00278
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.090381,
+          "cer_b": 0.103857,
+          "diff_a_minus_b": -0.013476
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": -0.031747,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.020043,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.023884,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.02207,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.026406,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.027296,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.028748
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+        ]
+      },
+      "holm_rank": 3,
+      "holm_multiplier": 2,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.025,
+      "ci_holm": [
+        -0.045835,
+        -0.010382
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 20966.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.136173,
+      "point_cer_b": 0.197796,
+      "diff": -0.061624,
+      "boot_mean_diff": -0.063045,
+      "ci95": [
+        -0.099612,
+        -0.032809
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 7,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.023127,
+          "cer_b": 0.036371,
+          "diff_a_minus_b": -0.013244
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.221228,
+          "cer_b": 0.335122,
+          "diff_a_minus_b": -0.113894
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.230671,
+          "cer_b": 0.296166,
+          "diff_a_minus_b": -0.065495
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.216147,
+          "cer_b": 0.371265,
+          "diff_a_minus_b": -0.155118
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.292359,
+          "cer_b": 0.385857,
+          "diff_a_minus_b": -0.093498
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.025017,
+          "cer_b": 0.047255,
+          "diff_a_minus_b": -0.022238
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.06552,
+          "cer_b": 0.103857,
+          "diff_a_minus_b": -0.038336
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": -0.07701,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.051669,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.060944,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.05404,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.058062,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.064526,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.067639
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB']"
+        ]
+      },
+      "holm_rank": 4,
+      "holm_multiplier": 1,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.05,
+      "ci_holm": [
+        -0.099612,
+        -0.032809
+      ],
+      "ci_holm_status": "tested_rejected"
+    }
+  ],
+  "comparisons_secondary_trim_diplomatic_raw": [
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 26571.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.176772,
+      "point_cer_b": 0.179933,
+      "diff": -0.003161,
+      "boot_mean_diff": -0.003359,
+      "ci95": [
+        -0.008128,
+        0.001136
+      ],
+      "ci_excludes_zero": false,
+      "p_two_sided": 0.1538,
+      "frac_a_better": 0.9231,
+      "frac_b_better": 0.0751,
+      "frac_tie": 0.0018,
+      "n_books_a_better": 5,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.063448,
+          "cer_b": 0.067897,
+          "diff_a_minus_b": -0.00445
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.246547,
+          "cer_b": 0.244736,
+          "diff_a_minus_b": 0.001811
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.268709,
+          "cer_b": 0.276745,
+          "diff_a_minus_b": -0.008036
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.244242,
+          "cer_b": 0.256238,
+          "diff_a_minus_b": -0.011996
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.309216,
+          "cer_b": 0.317974,
+          "diff_a_minus_b": -0.008759
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.048415,
+          "cer_b": 0.056484,
+          "diff_a_minus_b": -0.008069
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.132179,
+          "cer_b": 0.127054,
+          "diff_a_minus_b": 0.005125
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": -0.00278,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.004153,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.002302,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.002409,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.002548,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.002818,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.005404
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 26571.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.215799,
+      "point_cer_b": 0.179933,
+      "diff": 0.035866,
+      "boot_mean_diff": 0.036846,
+      "ci95": [
+        0.010695,
+        0.06372
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0042,
+      "frac_a_better": 0.0021,
+      "frac_b_better": 0.9979,
+      "frac_tie": 0.0,
+      "n_books_a_better": 1,
+      "n_books_b_better": 6,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.056196,
+          "cer_b": 0.067897,
+          "diff_a_minus_b": -0.011701
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.307448,
+          "cer_b": 0.244736,
+          "diff_a_minus_b": 0.062712
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.299096,
+          "cer_b": 0.276745,
+          "diff_a_minus_b": 0.022351
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.353167,
+          "cer_b": 0.256238,
+          "diff_a_minus_b": 0.096929
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.396801,
+          "cer_b": 0.317974,
+          "diff_a_minus_b": 0.078827
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.069164,
+          "cer_b": 0.056484,
+          "diff_a_minus_b": 0.01268
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.167167,
+          "cer_b": 0.127054,
+          "diff_a_minus_b": 0.040113
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": 0.049944,
+        "Graz, Universitätsbibliothek, Ms. 1265": 0.030514,
+        "Oxford, Christ Church Archives, D&C VI.1": 0.038249,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": 0.030669,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": 0.031155,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": 0.037486,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": 0.034717
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 26571.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.215799,
+      "point_cer_b": 0.283392,
+      "diff": -0.067592,
+      "boot_mean_diff": -0.067138,
+      "ci95": [
+        -0.083452,
+        -0.050865
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 7,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.056196,
+          "cer_b": 0.112558,
+          "diff_a_minus_b": -0.056361
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.307448,
+          "cer_b": 0.408196,
+          "diff_a_minus_b": -0.100747
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.299096,
+          "cer_b": 0.359869,
+          "diff_a_minus_b": -0.060773
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.353167,
+          "cer_b": 0.425624,
+          "diff_a_minus_b": -0.072457
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.396801,
+          "cer_b": 0.428408,
+          "diff_a_minus_b": -0.031607
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.069164,
+          "cer_b": 0.107781,
+          "diff_a_minus_b": -0.038617
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.167167,
+          "cer_b": 0.249514,
+          "diff_a_minus_b": -0.082347
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": -0.070916,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.060982,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.068795,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.067179,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.071539,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.069617,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.0636
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+        ]
+      }
+    },
+    {
+      "n_items": 618,
+      "n_books": 7,
+      "denom_n": 26571.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.179933,
+      "point_cer_b": 0.283392,
+      "diff": -0.103459,
+      "boot_mean_diff": -0.103984,
+      "ci95": [
+        -0.139953,
+        -0.068592
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 7,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.067897,
+          "cer_b": 0.112558,
+          "diff_a_minus_b": -0.044661
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.244736,
+          "cer_b": 0.408196,
+          "diff_a_minus_b": -0.163459
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.276745,
+          "cer_b": 0.359869,
+          "diff_a_minus_b": -0.083124
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.256238,
+          "cer_b": 0.425624,
+          "diff_a_minus_b": -0.169386
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.317974,
+          "cer_b": 0.428408,
+          "diff_a_minus_b": -0.110434
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.056484,
+          "cer_b": 0.107781,
+          "diff_a_minus_b": -0.051297
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.127054,
+          "cer_b": 0.249514,
+          "diff_a_minus_b": -0.12246
+        }
+      },
+      "loo_gap": {
+        "Avranches, Bibliothèque municipale, 0210": -0.12086,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.091496,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.107043,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.097848,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.102694,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.107103,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.098317
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB']"
+        ]
+      }
+    }
+  ],
+  "B": 10000,
+  "seed": 20261201,
+  "bootstrap_unit": "book",
+  "p_rule": "inclusive_ties",
+  "holm_family_size": 4,
+  "hardware_parity": {
+    "hardware_parity_ok": false,
+    "require_single_sku": true,
+    "common_gpu_sku": null,
+    "per_model_gpus": {
+      "base": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "real": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synth": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synthonly": [
+        "NVIDIA A100-SXM4-80GB"
+      ]
+    },
+    "per_model_stacks": {},
+    "issues": [
+      "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+      "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB'], synth=['NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+    ]
+  },
+  "hardware_override": true
+}

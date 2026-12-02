@@ -1,0 +1,7 @@
+workspace shardulm (FRESH1); GPU A100-80GB; arms ['base', 'real']; train sizes {'base': 0, 'real': 1159}; eval 1890; dev 0; epochs 1
+{"arm": "base", "gpu": "NVIDIA A100-SXM4-80GB", "load_s": 55.4, "seed": 0, "resume_gpu": "NVIDIA A100 80GB PCIe", "resumed_after": 840, "resume_eval_s": 686.4}
+arm base: fetched ['info.json', 'preds.jsonl']
+arm base saved; local wall 748.4 s
+{"arm": "real", "gpu": "NVIDIA A100-SXM4-80GB", "load_s": 18.0, "seed": 0, "train_examples": 1159, "epochs": 3, "updates": 870, "train_s": 3555.4, "loss_every_100": [0.2682, 0.1901, 0.1809, 0.1857, 0.2673, 0.2772, 0.1964, 0.1787, 0.1932, 0.1709, 0.1544, 0.1205, 0.1004, 0.1013, 0.1014, 0.1094, 0.0934, 0.1027, 0.1072, 0.0949, 0.1074, 0.0918, 0.0432, 0.0312, 0.0457, 0.0395, 0.0351, 0.0357, 0.0394, 0.0248, 0.0342, 0.0355, 0.0292], "dev": [{"epoch": 1, "dev_trim_letter_cer": 0.12378}, {"epoch": 2, "dev_trim_letter_cer": 0.12502}, {"epoch": 3, "dev_trim_letter_cer": 0.13349}], "chosen_epoch": 1, "resume_gpu": "NVIDIA A100-SXM4-80GB", "resumed_after": 840, "resume_eval_s": 805.9}
+arm real: fetched ['dev_ep1.preds.jsonl', 'dev_ep2.preds.jsonl', 'dev_ep3.preds.jsonl', 'info.json', 'preds.jsonl']
+arm real saved; local wall 917.3 s

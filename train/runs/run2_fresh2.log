@@ -1,0 +1,7 @@
+workspace shardulmarathe9 (FRESH2); GPU A100-80GB; arms ['synth', 'synthonly']; train sizes {'synth': 1519, 'synthonly': 360}; eval 1890; dev 963; epochs 3
+arm synth FAILED: ValueError: height:101 and width:22 must be larger than factor:28
+arm synth: fetched ['dev_ep1.preds.jsonl', 'dev_ep2.preds.jsonl', 'dev_ep3.preds.jsonl', 'info.json', 'preds.jsonl']
+arm synth saved; local wall 9874.4 s
+arm synthonly FAILED: ValueError: height:101 and width:22 must be larger than factor:28
+arm synthonly: fetched ['dev_ep1.preds.jsonl', 'dev_ep2.preds.jsonl', 'dev_ep3.preds.jsonl', 'info.json', 'preds.jsonl']
+arm synthonly saved; local wall 16256.6 s

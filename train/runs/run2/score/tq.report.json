@@ -1,0 +1,672 @@
+{
+  "policy_notice": "DO NOT use this scorer to rescore the locked OCR-JIT Clm or CATMuS tests, or any number already reported, unless explicitly approved later as a separately labelled side-by-side rescore.",
+  "scorer": "eval_v1",
+  "metric": "trim_letter_cer",
+  "n_items": 368,
+  "n_books": 2,
+  "per_model": {
+    "base": {
+      "n_items": 368,
+      "trim_letter_cer": 0.612592,
+      "untrimmed_letter_cer": 0.774817,
+      "trim_diplomatic_raw_cer": 0.720087,
+      "untrimmed_diplomatic_raw_cer": 0.90831,
+      "trim_skel_cer": 0.653383,
+      "untrimmed_skel_cer": 0.849415,
+      "trim_letter_d": 3172,
+      "trim_letter_n": 5178,
+      "trim_raw_d": 4610,
+      "trim_raw_n": 6402,
+      "length_cap_count": 13,
+      "length_cap_rate": 0.035326,
+      "trimmed_count": 8,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "body_fallback": 1,
+        "lines": 357,
+        "lines_partial_unclosed": 9,
+        "unclosed_line": 1
+      }
+    },
+    "real": {
+      "n_items": 368,
+      "trim_letter_cer": 0.239475,
+      "untrimmed_letter_cer": 0.239475,
+      "trim_diplomatic_raw_cer": 0.308966,
+      "untrimmed_diplomatic_raw_cer": 0.308966,
+      "trim_skel_cer": 0.253858,
+      "untrimmed_skel_cer": 0.253858,
+      "trim_letter_d": 1240,
+      "trim_letter_n": 5178,
+      "trim_raw_d": 1978,
+      "trim_raw_n": 6402,
+      "length_cap_count": 0,
+      "length_cap_rate": 0.0,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 368
+      }
+    },
+    "synth": {
+      "n_items": 368,
+      "trim_letter_cer": 0.218617,
+      "untrimmed_letter_cer": 0.218617,
+      "trim_diplomatic_raw_cer": 0.289285,
+      "untrimmed_diplomatic_raw_cer": 0.289285,
+      "trim_skel_cer": 0.235883,
+      "untrimmed_skel_cer": 0.235883,
+      "trim_letter_d": 1132,
+      "trim_letter_n": 5178,
+      "trim_raw_d": 1852,
+      "trim_raw_n": 6402,
+      "length_cap_count": 0,
+      "length_cap_rate": 0.0,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 368
+      }
+    },
+    "synthonly": {
+      "n_items": 368,
+      "trim_letter_cer": 0.366551,
+      "untrimmed_letter_cer": 0.866165,
+      "trim_diplomatic_raw_cer": 0.449547,
+      "untrimmed_diplomatic_raw_cer": 0.980162,
+      "trim_skel_cer": 0.385111,
+      "untrimmed_skel_cer": 0.930982,
+      "trim_letter_d": 1898,
+      "trim_letter_n": 5178,
+      "trim_raw_d": 2878,
+      "trim_raw_n": 6402,
+      "length_cap_count": 20,
+      "length_cap_rate": 0.054348,
+      "trimmed_count": 20,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 352,
+        "lines_partial_unclosed": 16
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 5178.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.218617,
+      "point_cer_b": 0.239475,
+      "diff": -0.020857,
+      "boot_mean_diff": -0.02213,
+      "ci95": [
+        -0.034381,
+        -0.012094
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.230354,
+          "cer_b": 0.264735,
+          "diff_a_minus_b": -0.034381
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.211012,
+          "cer_b": 0.223106,
+          "diff_a_minus_b": -0.012094
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": -0.012094,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.034381
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 1,
+      "holm_multiplier": 4,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.0125,
+      "ci_holm": [
+        -0.034381,
+        -0.012094
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 5178.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.366551,
+      "point_cer_b": 0.239475,
+      "diff": 0.127076,
+      "boot_mean_diff": 0.136287,
+      "ci95": [
+        0.063654,
+        0.224951
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 0,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.489686,
+          "cer_b": 0.264735,
+          "diff_a_minus_b": 0.224951
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.28676,
+          "cer_b": 0.223106,
+          "diff_a_minus_b": 0.063654
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": 0.063654,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": 0.224951
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 2,
+      "holm_multiplier": 3,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.016667,
+      "ci_holm": [
+        0.063654,
+        0.224951
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 5178.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.366551,
+      "point_cer_b": 0.612592,
+      "diff": -0.246041,
+      "boot_mean_diff": -0.270587,
+      "ci95": [
+        -0.506876,
+        -0.077021
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.489686,
+          "cer_b": 0.996562,
+          "diff_a_minus_b": -0.506876
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.28676,
+          "cer_b": 0.363781,
+          "diff_a_minus_b": -0.077021
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": -0.077021,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.506876
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 3,
+      "holm_multiplier": 2,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.025,
+      "ci_holm": [
+        -0.506876,
+        -0.077021
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 5178.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.239475,
+      "point_cer_b": 0.612592,
+      "diff": -0.373117,
+      "boot_mean_diff": -0.406873,
+      "ci95": [
+        -0.731827,
+        -0.140675
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.264735,
+          "cer_b": 0.996562,
+          "diff_a_minus_b": -0.731827
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.223106,
+          "cer_b": 0.363781,
+          "diff_a_minus_b": -0.140675
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": -0.140675,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.731827
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 4,
+      "holm_multiplier": 1,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.05,
+      "ci_holm": [
+        -0.731827,
+        -0.140675
+      ],
+      "ci_holm_status": "tested_rejected"
+    }
+  ],
+  "comparisons_secondary_trim_diplomatic_raw": [
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 6402.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.289285,
+      "point_cer_b": 0.308966,
+      "diff": -0.019681,
+      "boot_mean_diff": -0.020528,
+      "ci95": [
+        -0.028831,
+        -0.013695
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.299368,
+          "cer_b": 0.328199,
+          "diff_a_minus_b": -0.028831
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.282687,
+          "cer_b": 0.296382,
+          "diff_a_minus_b": -0.013695
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": -0.013695,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.028831
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 6402.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.449547,
+      "point_cer_b": 0.308966,
+      "diff": 0.140581,
+      "boot_mean_diff": 0.151879,
+      "ci95": [
+        0.060724,
+        0.262638
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 0,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.590837,
+          "cer_b": 0.328199,
+          "diff_a_minus_b": 0.262638
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.357106,
+          "cer_b": 0.296382,
+          "diff_a_minus_b": 0.060724
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": 0.060724,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": 0.262638
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 6402.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.449547,
+      "point_cer_b": 0.720087,
+      "diff": -0.27054,
+      "boot_mean_diff": -0.293863,
+      "ci95": [
+        -0.522512,
+        -0.105685
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.590837,
+          "cer_b": 1.113349,
+          "diff_a_minus_b": -0.522512
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.357106,
+          "cer_b": 0.462791,
+          "diff_a_minus_b": -0.105685
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": -0.105685,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.522512
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 368,
+      "n_books": 2,
+      "denom_n": 6402.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.308966,
+      "point_cer_b": 0.720087,
+      "diff": -0.411122,
+      "boot_mean_diff": -0.445741,
+      "ci95": [
+        -0.78515,
+        -0.166408
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.328199,
+          "cer_b": 1.113349,
+          "diff_a_minus_b": -0.78515
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.296382,
+          "cer_b": 0.462791,
+          "diff_a_minus_b": -0.166408
+        }
+      },
+      "loo_gap": {
+        "Paris, BnF, lat. 11560": -0.166408,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.78515
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    }
+  ],
+  "B": 10000,
+  "seed": 20261201,
+  "bootstrap_unit": "book",
+  "p_rule": "inclusive_ties",
+  "holm_family_size": 4,
+  "hardware_parity": {
+    "hardware_parity_ok": true,
+    "require_single_sku": true,
+    "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+    "per_model_gpus": {
+      "base": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "real": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synth": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synthonly": [
+        "NVIDIA A100-SXM4-80GB"
+      ]
+    },
+    "per_model_stacks": {},
+    "issues": []
+  },
+  "hardware_override": true
+}

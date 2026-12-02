@@ -1,0 +1,1 @@
+{"arm": "base", "gpu": "NVIDIA A100-SXM4-80GB", "load_s": 55.4, "seed": 0, "resume_gpu": "NVIDIA A100 80GB PCIe", "resumed_after": 840, "resume_eval_s": 686.4}

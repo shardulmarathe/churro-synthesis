@@ -1,0 +1,7 @@
+build.log
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc

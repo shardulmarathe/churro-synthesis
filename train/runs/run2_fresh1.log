@@ -1,0 +1,7 @@
+workspace shardulm (FRESH1); GPU A100-80GB; arms ['base', 'real']; train sizes {'base': 0, 'real': 1159}; eval 1890; dev 963; epochs 3
+arm base FAILED: ValueError: height:101 and width:22 must be larger than factor:28
+arm base: fetched ['info.json', 'preds.jsonl']
+arm base saved; local wall 2216.6 s
+arm real FAILED: ValueError: height:101 and width:22 must be larger than factor:28
+arm real: fetched ['dev_ep1.preds.jsonl', 'dev_ep2.preds.jsonl', 'dev_ep3.preds.jsonl', 'info.json', 'preds.jsonl']
+arm real saved; local wall 4582.7 s

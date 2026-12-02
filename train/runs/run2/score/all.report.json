@@ -1,0 +1,1721 @@
+{
+  "policy_notice": "DO NOT use this scorer to rescore the locked OCR-JIT Clm or CATMuS tests, or any number already reported, unless explicitly approved later as a separately labelled side-by-side rescore.",
+  "scorer": "eval_v1",
+  "metric": "trim_letter_cer",
+  "n_items": 1882,
+  "n_books": 18,
+  "per_model": {
+    "base": {
+      "n_items": 1882,
+      "trim_letter_cer": 0.210918,
+      "untrimmed_letter_cer": 0.226697,
+      "trim_diplomatic_raw_cer": 0.295995,
+      "untrimmed_diplomatic_raw_cer": 0.316577,
+      "trim_skel_cer": 0.212346,
+      "untrimmed_skel_cer": 0.23107,
+      "trim_letter_d": 11228,
+      "trim_letter_n": 53234,
+      "trim_raw_d": 19702,
+      "trim_raw_n": 66562,
+      "length_cap_count": 18,
+      "length_cap_rate": 0.009564,
+      "trimmed_count": 9,
+      "gpu_skus": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": false,
+      "native_parse_counts": {
+        "body_fallback": 2,
+        "empty": 2,
+        "lines": 1863,
+        "lines_partial_unclosed": 13,
+        "unclosed_line": 2
+      }
+    },
+    "real": {
+      "n_items": 1882,
+      "trim_letter_cer": 0.123248,
+      "untrimmed_letter_cer": 0.123248,
+      "trim_diplomatic_raw_cer": 0.173297,
+      "untrimmed_diplomatic_raw_cer": 0.173297,
+      "trim_skel_cer": 0.125576,
+      "untrimmed_skel_cer": 0.125576,
+      "trim_letter_d": 6561,
+      "trim_letter_n": 53234,
+      "trim_raw_d": 11535,
+      "trim_raw_n": 66562,
+      "length_cap_count": 0,
+      "length_cap_rate": 0.0,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 1882
+      }
+    },
+    "synth": {
+      "n_items": 1882,
+      "trim_letter_cer": 0.117782,
+      "untrimmed_letter_cer": 0.117782,
+      "trim_diplomatic_raw_cer": 0.169496,
+      "untrimmed_diplomatic_raw_cer": 0.17229,
+      "trim_skel_cer": 0.120034,
+      "untrimmed_skel_cer": 0.120034,
+      "trim_letter_d": 6270,
+      "trim_letter_n": 53234,
+      "trim_raw_d": 11282,
+      "trim_raw_n": 66562,
+      "length_cap_count": 1,
+      "length_cap_rate": 0.000531,
+      "trimmed_count": 1,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 1881,
+        "unclosed_line": 1
+      }
+    },
+    "synthonly": {
+      "n_items": 1882,
+      "trim_letter_cer": 0.180092,
+      "untrimmed_letter_cer": 0.275463,
+      "trim_diplomatic_raw_cer": 0.230432,
+      "untrimmed_diplomatic_raw_cer": 0.332923,
+      "trim_skel_cer": 0.18115,
+      "untrimmed_skel_cer": 0.285465,
+      "trim_letter_d": 9587,
+      "trim_letter_n": 53234,
+      "trim_raw_d": 15338,
+      "trim_raw_n": 66562,
+      "length_cap_count": 34,
+      "length_cap_rate": 0.018066,
+      "trimmed_count": 34,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "body_fallback": 7,
+        "lines": 1849,
+        "lines_partial_unclosed": 24,
+        "unclosed_line": 2
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 53234.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.117782,
+      "point_cer_b": 0.123248,
+      "diff": -0.005466,
+      "boot_mean_diff": -0.00552,
+      "ci95": [
+        -0.00903,
+        -0.002864
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 16,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.06516,
+          "cer_b": 0.074329,
+          "diff_a_minus_b": -0.009168
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.022336,
+          "cer_b": 0.023127,
+          "diff_a_minus_b": -0.000791
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.134771,
+          "cer_b": 0.136696,
+          "diff_a_minus_b": -0.001925
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.218545,
+          "cer_b": 0.221228,
+          "diff_a_minus_b": -0.002683
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.08083,
+          "cer_b": 0.084645,
+          "diff_a_minus_b": -0.003815
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.223962,
+          "cer_b": 0.230671,
+          "diff_a_minus_b": -0.006709
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.048922,
+          "cer_b": 0.046669,
+          "diff_a_minus_b": 0.002253
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.178207,
+          "cer_b": 0.181612,
+          "diff_a_minus_b": -0.003405
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.046434,
+          "cer_b": 0.050909,
+          "diff_a_minus_b": -0.004476
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.230354,
+          "cer_b": 0.264735,
+          "diff_a_minus_b": -0.034381
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.029735,
+          "cer_b": 0.032587,
+          "diff_a_minus_b": -0.002851
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.066763,
+          "cer_b": 0.065029,
+          "diff_a_minus_b": 0.001734
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.201995,
+          "cer_b": 0.20798,
+          "diff_a_minus_b": -0.005985
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.211012,
+          "cer_b": 0.223106,
+          "diff_a_minus_b": -0.012094
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.201526,
+          "cer_b": 0.216147,
+          "diff_a_minus_b": -0.014622
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.279544,
+          "cer_b": 0.292359,
+          "diff_a_minus_b": -0.012814
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.022933,
+          "cer_b": 0.025017,
+          "diff_a_minus_b": -0.002085
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.061803,
+          "cer_b": 0.06552,
+          "diff_a_minus_b": -0.003717
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.005241,
+        "Avranches, Bibliothèque municipale, 0210": -0.005957,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.005648,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.005654,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.005608,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.005389,
+        "Paris, BnF, Arsenal, 1046": -0.005945,
+        "Paris, BnF, NAL 775": -0.005574,
+        "Paris, BnF, Smith-Lesouëf 11": -0.005538,
+        "Paris, BnF, lat. 11560": -0.004317,
+        "Paris, BnF, lat. 13388": -0.005593,
+        "Paris, BnF, lat. 15176": -0.005967,
+        "Paris, BnF, lat. 16085": -0.005446,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.005051,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.005188,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.005164,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.00556,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.00562
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 1,
+      "holm_multiplier": 4,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.0125,
+      "ci_holm": [
+        -0.010254,
+        -0.002342
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 53234.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.180092,
+      "point_cer_b": 0.123248,
+      "diff": 0.056843,
+      "boot_mean_diff": 0.057148,
+      "ci95": [
+        0.032452,
+        0.091171
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 0,
+      "n_books_b_better": 18,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.10871,
+          "cer_b": 0.074329,
+          "diff_a_minus_b": 0.034381
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.030045,
+          "cer_b": 0.023127,
+          "diff_a_minus_b": 0.006918
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.189449,
+          "cer_b": 0.136696,
+          "diff_a_minus_b": 0.052753
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.280262,
+          "cer_b": 0.221228,
+          "diff_a_minus_b": 0.059034
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.113257,
+          "cer_b": 0.084645,
+          "diff_a_minus_b": 0.028612
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.260703,
+          "cer_b": 0.230671,
+          "diff_a_minus_b": 0.030032
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.069842,
+          "cer_b": 0.046669,
+          "diff_a_minus_b": 0.023173
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.217177,
+          "cer_b": 0.181612,
+          "diff_a_minus_b": 0.035566
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.060699,
+          "cer_b": 0.050909,
+          "diff_a_minus_b": 0.00979
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.489686,
+          "cer_b": 0.264735,
+          "diff_a_minus_b": 0.224951
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.080652,
+          "cer_b": 0.032587,
+          "diff_a_minus_b": 0.048065
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.298555,
+          "cer_b": 0.065029,
+          "diff_a_minus_b": 0.233526
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.269825,
+          "cer_b": 0.20798,
+          "diff_a_minus_b": 0.061845
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.28676,
+          "cer_b": 0.223106,
+          "diff_a_minus_b": 0.063654
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.301971,
+          "cer_b": 0.216147,
+          "diff_a_minus_b": 0.085823
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.367347,
+          "cer_b": 0.292359,
+          "diff_a_minus_b": 0.074988
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.044475,
+          "cer_b": 0.025017,
+          "diff_a_minus_b": 0.019458
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.090381,
+          "cer_b": 0.06552,
+          "diff_a_minus_b": 0.024861
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": 0.05821,
+        "Avranches, Bibliothèque municipale, 0210": 0.062086,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": 0.057053,
+        "Graz, Universitätsbibliothek, Ms. 1265": 0.056696,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": 0.059258,
+        "Oxford, Christ Church Archives, D&C VI.1": 0.058518,
+        "Paris, BnF, Arsenal, 1046": 0.05893,
+        "Paris, BnF, NAL 775": 0.057955,
+        "Paris, BnF, Smith-Lesouëf 11": 0.060231,
+        "Paris, BnF, lat. 11560": 0.050158,
+        "Paris, BnF, lat. 13388": 0.057268,
+        "Paris, BnF, lat. 15176": 0.044561,
+        "Paris, BnF, lat. 16085": 0.056648,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": 0.056416,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": 0.055961,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": 0.056096,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": 0.057882,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": 0.059657
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 2,
+      "holm_multiplier": 3,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.016667,
+      "ci_holm": [
+        0.029454,
+        0.100416
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 53234.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.180092,
+      "point_cer_b": 0.210918,
+      "diff": -0.030826,
+      "boot_mean_diff": -0.031405,
+      "ci95": [
+        -0.082226,
+        0.007487
+      ],
+      "ci_excludes_zero": false,
+      "p_two_sided": 0.1284,
+      "frac_a_better": 0.9358,
+      "frac_b_better": 0.0642,
+      "frac_tie": 0.0,
+      "n_books_a_better": 16,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.10871,
+          "cer_b": 0.127046,
+          "diff_a_minus_b": -0.018337
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.030045,
+          "cer_b": 0.036371,
+          "diff_a_minus_b": -0.006325
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.189449,
+          "cer_b": 0.19253,
+          "diff_a_minus_b": -0.00308
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.280262,
+          "cer_b": 0.335122,
+          "diff_a_minus_b": -0.05486
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.113257,
+          "cer_b": 0.140677,
+          "diff_a_minus_b": -0.02742
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.260703,
+          "cer_b": 0.296166,
+          "diff_a_minus_b": -0.035463
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.069842,
+          "cer_b": 0.07982,
+          "diff_a_minus_b": -0.009977
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.217177,
+          "cer_b": 0.256527,
+          "diff_a_minus_b": -0.039349
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.060699,
+          "cer_b": 0.069371,
+          "diff_a_minus_b": -0.008671
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.489686,
+          "cer_b": 0.996562,
+          "diff_a_minus_b": -0.506876
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.080652,
+          "cer_b": 0.064766,
+          "diff_a_minus_b": 0.015886
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.298555,
+          "cer_b": 0.144798,
+          "diff_a_minus_b": 0.153757
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.269825,
+          "cer_b": 0.297756,
+          "diff_a_minus_b": -0.02793
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.28676,
+          "cer_b": 0.363781,
+          "diff_a_minus_b": -0.077021
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.301971,
+          "cer_b": 0.371265,
+          "diff_a_minus_b": -0.069294
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.367347,
+          "cer_b": 0.385857,
+          "diff_a_minus_b": -0.01851
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.044475,
+          "cer_b": 0.047255,
+          "diff_a_minus_b": -0.00278
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.090381,
+          "cer_b": 0.103857,
+          "diff_a_minus_b": -0.013476
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.031586,
+        "Avranches, Bibliothèque municipale, 0210": -0.033399,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.032249,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.02921,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.031117,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.030536,
+        "Paris, BnF, Arsenal, 1046": -0.032118,
+        "Paris, BnF, NAL 775": -0.030381,
+        "Paris, BnF, Smith-Lesouëf 11": -0.032421,
+        "Paris, BnF, lat. 11560": -0.011895,
+        "Paris, BnF, lat. 13388": -0.033085,
+        "Paris, BnF, lat. 15176": -0.043657,
+        "Paris, BnF, lat. 16085": -0.03094,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.027929,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.029655,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.031334,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.031605,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.032352
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+        ]
+      },
+      "holm_rank": 4,
+      "holm_multiplier": 1,
+      "p_holm": 0.1284,
+      "rejected_holm": false,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.05,
+      "ci_holm": [
+        -0.082226,
+        0.007487
+      ],
+      "ci_holm_status": "tested_not_rejected"
+    },
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 53234.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.123248,
+      "point_cer_b": 0.210918,
+      "diff": -0.08767,
+      "boot_mean_diff": -0.088554,
+      "ci95": [
+        -0.157292,
+        -0.049331
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 18,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.074329,
+          "cer_b": 0.127046,
+          "diff_a_minus_b": -0.052718
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 5059.0,
+          "cer_a": 0.023127,
+          "cer_b": 0.036371,
+          "diff_a_minus_b": -0.013244
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.136696,
+          "cer_b": 0.19253,
+          "diff_a_minus_b": -0.055834
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 3354.0,
+          "cer_a": 0.221228,
+          "cer_b": 0.335122,
+          "diff_a_minus_b": -0.113894
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.084645,
+          "cer_b": 0.140677,
+          "diff_a_minus_b": -0.056032
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3130.0,
+          "cer_a": 0.230671,
+          "cer_b": 0.296166,
+          "diff_a_minus_b": -0.065495
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.046669,
+          "cer_b": 0.07982,
+          "diff_a_minus_b": -0.033151
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.181612,
+          "cer_b": 0.256527,
+          "diff_a_minus_b": -0.074915
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.050909,
+          "cer_b": 0.069371,
+          "diff_a_minus_b": -0.018462
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2036.0,
+          "cer_a": 0.264735,
+          "cer_b": 0.996562,
+          "diff_a_minus_b": -0.731827
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.032587,
+          "cer_b": 0.064766,
+          "diff_a_minus_b": -0.032179
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.065029,
+          "cer_b": 0.144798,
+          "diff_a_minus_b": -0.079769
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.20798,
+          "cer_b": 0.297756,
+          "diff_a_minus_b": -0.089776
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3142.0,
+          "cer_a": 0.223106,
+          "cer_b": 0.363781,
+          "diff_a_minus_b": -0.140675
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 1573.0,
+          "cer_a": 0.216147,
+          "cer_b": 0.371265,
+          "diff_a_minus_b": -0.155118
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2107.0,
+          "cer_a": 0.292359,
+          "cer_b": 0.385857,
+          "diff_a_minus_b": -0.093498
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1439.0,
+          "cer_a": 0.025017,
+          "cer_b": 0.047255,
+          "diff_a_minus_b": -0.022238
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 4304.0,
+          "cer_a": 0.06552,
+          "cer_b": 0.103857,
+          "diff_a_minus_b": -0.038336
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.089797,
+        "Avranches, Bibliothèque municipale, 0210": -0.095485,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.089302,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.085906,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.090375,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.089055,
+        "Paris, BnF, Arsenal, 1046": -0.091049,
+        "Paris, BnF, NAL 775": -0.088336,
+        "Paris, BnF, Smith-Lesouëf 11": -0.092652,
+        "Paris, BnF, lat. 11560": -0.062053,
+        "Paris, BnF, lat. 13388": -0.090352,
+        "Paris, BnF, lat. 15176": -0.088219,
+        "Paris, BnF, lat. 16085": -0.087587,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.084345,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.085616,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.087429,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.089487,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.092009
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB']"
+        ]
+      },
+      "holm_rank": 3,
+      "holm_multiplier": 2,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.025,
+      "ci_holm": [
+        -0.168869,
+        -0.046417
+      ],
+      "ci_holm_status": "tested_rejected"
+    }
+  ],
+  "comparisons_secondary_trim_diplomatic_raw": [
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 66562.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.169496,
+      "point_cer_b": 0.173297,
+      "diff": -0.003801,
+      "boot_mean_diff": -0.003857,
+      "ci95": [
+        -0.007448,
+        -0.000811
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0102,
+      "frac_a_better": 0.9949,
+      "frac_b_better": 0.005,
+      "frac_tie": 0.0001,
+      "n_books_a_better": 11,
+      "n_books_b_better": 6,
+      "n_books_tie": 1,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.120476,
+          "cer_b": 0.128749,
+          "diff_a_minus_b": -0.008273
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.063448,
+          "cer_b": 0.067897,
+          "diff_a_minus_b": -0.00445
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.166875,
+          "cer_b": 0.166563,
+          "diff_a_minus_b": 0.000312
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.246547,
+          "cer_b": 0.244736,
+          "diff_a_minus_b": 0.001811
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.119814,
+          "cer_b": 0.120977,
+          "diff_a_minus_b": -0.001163
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.268709,
+          "cer_b": 0.276745,
+          "diff_a_minus_b": -0.008036
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.123714,
+          "cer_b": 0.121868,
+          "diff_a_minus_b": 0.001846
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.216431,
+          "cer_b": 0.216431,
+          "diff_a_minus_b": 0.0
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.098748,
+          "cer_b": 0.100834,
+          "diff_a_minus_b": -0.002086
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.299368,
+          "cer_b": 0.328199,
+          "diff_a_minus_b": -0.028831
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.112957,
+          "cer_b": 0.120266,
+          "diff_a_minus_b": -0.007309
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.122324,
+          "cer_b": 0.11856,
+          "diff_a_minus_b": 0.003764
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.240292,
+          "cer_b": 0.239523,
+          "diff_a_minus_b": 0.000769
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.282687,
+          "cer_b": 0.296382,
+          "diff_a_minus_b": -0.013695
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.244242,
+          "cer_b": 0.256238,
+          "diff_a_minus_b": -0.011996
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.309216,
+          "cer_b": 0.317974,
+          "diff_a_minus_b": -0.008759
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.048415,
+          "cer_b": 0.056484,
+          "diff_a_minus_b": -0.008069
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.132179,
+          "cer_b": 0.127054,
+          "diff_a_minus_b": 0.005125
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.003525,
+        "Avranches, Bibliothèque municipale, 0210": -0.003736,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.004009,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.0042,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.004023,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.003531,
+        "Paris, BnF, Arsenal, 1046": -0.004142,
+        "Paris, BnF, NAL 775": -0.004005,
+        "Paris, BnF, Smith-Lesouëf 11": -0.00392,
+        "Paris, BnF, lat. 11560": -0.002811,
+        "Paris, BnF, lat. 13388": -0.003635,
+        "Paris, BnF, lat. 15176": -0.004317,
+        "Paris, BnF, lat. 16085": -0.003987,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.00319,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.003536,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.003597,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.003687,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.00463
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 66562.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.230432,
+      "point_cer_b": 0.173297,
+      "diff": 0.057135,
+      "boot_mean_diff": 0.057472,
+      "ci95": [
+        0.029548,
+        0.09369
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 2,
+      "n_books_b_better": 16,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.157704,
+          "cer_b": 0.128749,
+          "diff_a_minus_b": 0.028956
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.056196,
+          "cer_b": 0.067897,
+          "diff_a_minus_b": -0.011701
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.230313,
+          "cer_b": 0.166563,
+          "diff_a_minus_b": 0.06375
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.307448,
+          "cer_b": 0.244736,
+          "diff_a_minus_b": 0.062712
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.164017,
+          "cer_b": 0.120977,
+          "diff_a_minus_b": 0.04304
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.299096,
+          "cer_b": 0.276745,
+          "diff_a_minus_b": 0.022351
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.136112,
+          "cer_b": 0.121868,
+          "diff_a_minus_b": 0.014244
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.25265,
+          "cer_b": 0.216431,
+          "diff_a_minus_b": 0.036219
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.095503,
+          "cer_b": 0.100834,
+          "diff_a_minus_b": -0.005331
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.590837,
+          "cer_b": 0.328199,
+          "diff_a_minus_b": 0.262638
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.15515,
+          "cer_b": 0.120266,
+          "diff_a_minus_b": 0.034884
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.354505,
+          "cer_b": 0.11856,
+          "diff_a_minus_b": 0.235944
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.297193,
+          "cer_b": 0.239523,
+          "diff_a_minus_b": 0.05767
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.357106,
+          "cer_b": 0.296382,
+          "diff_a_minus_b": 0.060724
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.353167,
+          "cer_b": 0.256238,
+          "diff_a_minus_b": 0.096929
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.396801,
+          "cer_b": 0.317974,
+          "diff_a_minus_b": 0.078827
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.069164,
+          "cer_b": 0.056484,
+          "diff_a_minus_b": 0.01268
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.167167,
+          "cer_b": 0.127054,
+          "diff_a_minus_b": 0.040113
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": 0.058873,
+        "Avranches, Bibliothèque municipale, 0210": 0.064039,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": 0.056801,
+        "Graz, Universitätsbibliothek, Ms. 1265": 0.056738,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": 0.058319,
+        "Oxford, Christ Church Archives, D&C VI.1": 0.059348,
+        "Paris, BnF, Arsenal, 1046": 0.059725,
+        "Paris, BnF, NAL 775": 0.058259,
+        "Paris, BnF, Smith-Lesouëf 11": 0.061464,
+        "Paris, BnF, lat. 11560": 0.049008,
+        "Paris, BnF, lat. 13388": 0.058189,
+        "Paris, BnF, lat. 15176": 0.044936,
+        "Paris, BnF, lat. 16085": 0.057113,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": 0.056913,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": 0.055849,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": 0.056244,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": 0.058324,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": 0.058716
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 66562.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.230432,
+      "point_cer_b": 0.295995,
+      "diff": -0.065563,
+      "boot_mean_diff": -0.065976,
+      "ci95": [
+        -0.114917,
+        -0.026754
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0014,
+      "frac_a_better": 0.9993,
+      "frac_b_better": 0.0007,
+      "frac_tie": 0.0,
+      "n_books_a_better": 17,
+      "n_books_b_better": 1,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.157704,
+          "cer_b": 0.218201,
+          "diff_a_minus_b": -0.060496
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.056196,
+          "cer_b": 0.112558,
+          "diff_a_minus_b": -0.056361
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.230313,
+          "cer_b": 0.265,
+          "diff_a_minus_b": -0.034688
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.307448,
+          "cer_b": 0.408196,
+          "diff_a_minus_b": -0.100747
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.164017,
+          "cer_b": 0.206669,
+          "diff_a_minus_b": -0.042652
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.299096,
+          "cer_b": 0.359869,
+          "diff_a_minus_b": -0.060773
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.136112,
+          "cer_b": 0.194144,
+          "diff_a_minus_b": -0.058032
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.25265,
+          "cer_b": 0.338928,
+          "diff_a_minus_b": -0.086278
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.095503,
+          "cer_b": 0.127955,
+          "diff_a_minus_b": -0.032452
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.590837,
+          "cer_b": 1.113349,
+          "diff_a_minus_b": -0.522512
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.15515,
+          "cer_b": 0.164452,
+          "diff_a_minus_b": -0.009302
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.354505,
+          "cer_b": 0.230769,
+          "diff_a_minus_b": 0.123736
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.297193,
+          "cer_b": 0.341792,
+          "diff_a_minus_b": -0.044598
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.357106,
+          "cer_b": 0.462791,
+          "diff_a_minus_b": -0.105685
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.353167,
+          "cer_b": 0.425624,
+          "diff_a_minus_b": -0.072457
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.396801,
+          "cer_b": 0.428408,
+          "diff_a_minus_b": -0.031607
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.069164,
+          "cer_b": 0.107781,
+          "diff_a_minus_b": -0.038617
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.167167,
+          "cer_b": 0.249514,
+          "diff_a_minus_b": -0.082347
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.065876,
+        "Avranches, Bibliothèque municipale, 0210": -0.066486,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.067122,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.063062,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.067487,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.065868,
+        "Paris, BnF, Arsenal, 1046": -0.066018,
+        "Paris, BnF, NAL 775": -0.064449,
+        "Paris, BnF, Smith-Lesouëf 11": -0.067858,
+        "Paris, BnF, lat. 11560": -0.047493,
+        "Paris, BnF, lat. 13388": -0.068228,
+        "Paris, BnF, lat. 15176": -0.078477,
+        "Paris, BnF, lat. 16085": -0.066415,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.063086,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.06534,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.066958,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.066284,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.064003
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+        ]
+      }
+    },
+    {
+      "n_items": 1882,
+      "n_books": 18,
+      "denom_n": 66562.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.173297,
+      "point_cer_b": 0.295995,
+      "diff": -0.122698,
+      "boot_mean_diff": -0.123448,
+      "ci95": [
+        -0.193146,
+        -0.082204
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 18,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.128749,
+          "cer_b": 0.218201,
+          "diff_a_minus_b": -0.089452
+        },
+        "Avranches, Bibliothèque municipale, 0210": {
+          "n_items": 100,
+          "denom_n": 6068.0,
+          "cer_a": 0.067897,
+          "cer_b": 0.112558,
+          "diff_a_minus_b": -0.044661
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.166563,
+          "cer_b": 0.265,
+          "diff_a_minus_b": -0.098438
+        },
+        "Graz, Universitätsbibliothek, Ms. 1265": {
+          "n_items": 100,
+          "denom_n": 4417.0,
+          "cer_a": 0.244736,
+          "cer_b": 0.408196,
+          "diff_a_minus_b": -0.163459
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.120977,
+          "cer_b": 0.206669,
+          "diff_a_minus_b": -0.085692
+        },
+        "Oxford, Christ Church Archives, D&C VI.1": {
+          "n_items": 100,
+          "denom_n": 3982.0,
+          "cer_a": 0.276745,
+          "cer_b": 0.359869,
+          "diff_a_minus_b": -0.083124
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.121868,
+          "cer_b": 0.194144,
+          "diff_a_minus_b": -0.072276
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.216431,
+          "cer_b": 0.338928,
+          "diff_a_minus_b": -0.122497
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.100834,
+          "cer_b": 0.127955,
+          "diff_a_minus_b": -0.027121
+        },
+        "Paris, BnF, lat. 11560": {
+          "n_items": 228,
+          "denom_n": 2532.0,
+          "cer_a": 0.328199,
+          "cer_b": 1.113349,
+          "diff_a_minus_b": -0.78515
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.120266,
+          "cer_b": 0.164452,
+          "diff_a_minus_b": -0.044186
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.11856,
+          "cer_b": 0.230769,
+          "diff_a_minus_b": -0.112209
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.239523,
+          "cer_b": 0.341792,
+          "diff_a_minus_b": -0.102268
+        },
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": {
+          "n_items": 140,
+          "denom_n": 3870.0,
+          "cer_a": 0.296382,
+          "cer_b": 0.462791,
+          "diff_a_minus_b": -0.166408
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": {
+          "n_items": 100,
+          "denom_n": 2084.0,
+          "cer_a": 0.256238,
+          "cer_b": 0.425624,
+          "diff_a_minus_b": -0.169386
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": {
+          "n_items": 82,
+          "denom_n": 2626.0,
+          "cer_a": 0.317974,
+          "cer_b": 0.428408,
+          "diff_a_minus_b": -0.110434
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": {
+          "n_items": 50,
+          "denom_n": 1735.0,
+          "cer_a": 0.056484,
+          "cer_b": 0.107781,
+          "diff_a_minus_b": -0.051297
+        },
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": {
+          "n_items": 86,
+          "denom_n": 5659.0,
+          "cer_a": 0.127054,
+          "cer_b": 0.249514,
+          "diff_a_minus_b": -0.12246
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.124749,
+        "Avranches, Bibliothèque municipale, 0210": -0.130525,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.123923,
+        "Graz, Universitätsbibliothek, Ms. 1265": -0.1198,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.125806,
+        "Oxford, Christ Church Archives, D&C VI.1": -0.125216,
+        "Paris, BnF, Arsenal, 1046": -0.125743,
+        "Paris, BnF, NAL 775": -0.122708,
+        "Paris, BnF, Smith-Lesouëf 11": -0.129321,
+        "Paris, BnF, lat. 11560": -0.096502,
+        "Paris, BnF, lat. 13388": -0.126416,
+        "Paris, BnF, lat. 15176": -0.123413,
+        "Paris, BnF, lat. 16085": -0.123528,
+        "St. Gallen, Kantonsbibliothek, VadSlg Ms. 312": -0.119999,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01114": -0.121189,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 01125": -0.123201,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 03043": -0.124609,
+        "Toronto, Thomas Fisher Rare Book Library, MSS 05321": -0.12272
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB']"
+        ]
+      }
+    }
+  ],
+  "B": 10000,
+  "seed": 20261201,
+  "bootstrap_unit": "book",
+  "p_rule": "inclusive_ties",
+  "holm_family_size": 4,
+  "hardware_parity": {
+    "hardware_parity_ok": false,
+    "require_single_sku": true,
+    "common_gpu_sku": null,
+    "per_model_gpus": {
+      "base": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "real": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synth": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synthonly": [
+        "NVIDIA A100-SXM4-80GB"
+      ]
+    },
+    "per_model_stacks": {},
+    "issues": [
+      "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+      "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB'], synth=['NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+    ]
+  },
+  "hardware_override": true
+}

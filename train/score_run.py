@@ -12,6 +12,8 @@ the most-repeated line's count, and whether generation hit the token limit. Summ
 that hit the limit, pages with a line repeated 10+ times (a loop), and margin pages with any MarginalNote.
 Run: ./.venv/bin/python -I train/score_run.py --tag run2 --arms base,real,synth,synthonly
      --pairs synth:real,synthonly:real,synthonly:base,real:base
+GOTCHA: eval/cli.py refuses arms generated on different GPU SKUs; run2's base resumed its last 1,050 test items
+on an A100 80GB PCIe (the rest SXM4), so run2 is scored with --allow-hardware-mismatch, which each report records.
 GOTCHA: a set is skipped for an arm whose predictions do not cover it (run1 has no CATMuS predictions),
 because eval/cli.py refuses mismatched id sets rather than shrink the denominator.
 """
@@ -81,6 +83,8 @@ def main():
     ap.add_argument("--tag", required=True)
     ap.add_argument("--arms", required=True)
     ap.add_argument("--pairs", required=True)
+    ap.add_argument("--allow-hardware-mismatch", action="store_true",
+                    help="pass through to eval/cli.py (stamped in each report); run2's base resumed on a PCIe A100")
     a = ap.parse_args()
     arms = a.arms.split(",")
     run = ROOT / "train" / "runs" / a.tag
@@ -99,6 +103,8 @@ def main():
             pf = sd / f"{name}.{x}.preds.jsonl"
             pf.write_text("".join(json.dumps(preds[x][r["id"]], ensure_ascii=False) + "\n" for r in refs), encoding="utf-8")
             cmd += ["--preds", f"{x}={pf}"]
+        if a.allow_hardware_mismatch:
+            cmd.append("--allow-hardware-mismatch")
         for p in a.pairs.split(","):
             if all(m in ok for m in p.split(":")):
                 cmd += ["--pair", p]

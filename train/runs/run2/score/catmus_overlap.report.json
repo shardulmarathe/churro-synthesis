@@ -1,0 +1,1144 @@
+{
+  "policy_notice": "DO NOT use this scorer to rescore the locked OCR-JIT Clm or CATMuS tests, or any number already reported, unless explicitly approved later as a separately labelled side-by-side rescore.",
+  "scorer": "eval_v1",
+  "metric": "trim_letter_cer",
+  "n_items": 896,
+  "n_books": 9,
+  "per_model": {
+    "base": {
+      "n_items": 896,
+      "trim_letter_cer": 0.144297,
+      "untrimmed_letter_cer": 0.144297,
+      "trim_diplomatic_raw_cer": 0.225133,
+      "untrimmed_diplomatic_raw_cer": 0.230046,
+      "trim_skel_cer": 0.146713,
+      "untrimmed_skel_cer": 0.146808,
+      "trim_letter_d": 3909,
+      "trim_letter_n": 27090,
+      "trim_raw_d": 7562,
+      "trim_raw_n": 33589,
+      "length_cap_count": 3,
+      "length_cap_rate": 0.003348,
+      "trimmed_count": 1,
+      "gpu_skus": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": false,
+      "native_parse_counts": {
+        "body_fallback": 1,
+        "empty": 1,
+        "lines": 890,
+        "lines_partial_unclosed": 3,
+        "unclosed_line": 1
+      }
+    },
+    "real": {
+      "n_items": 896,
+      "trim_letter_cer": 0.09103,
+      "untrimmed_letter_cer": 0.09103,
+      "trim_diplomatic_raw_cer": 0.142189,
+      "untrimmed_diplomatic_raw_cer": 0.142189,
+      "trim_skel_cer": 0.097735,
+      "untrimmed_skel_cer": 0.097735,
+      "trim_letter_d": 2466,
+      "trim_letter_n": 27090,
+      "trim_raw_d": 4776,
+      "trim_raw_n": 33589,
+      "length_cap_count": 0,
+      "length_cap_rate": 0.0,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 896
+      }
+    },
+    "synth": {
+      "n_items": 896,
+      "trim_letter_cer": 0.088077,
+      "untrimmed_letter_cer": 0.088077,
+      "trim_diplomatic_raw_cer": 0.140909,
+      "untrimmed_diplomatic_raw_cer": 0.140909,
+      "trim_skel_cer": 0.09406,
+      "untrimmed_skel_cer": 0.09406,
+      "trim_letter_d": 2386,
+      "trim_letter_n": 27090,
+      "trim_raw_d": 4733,
+      "trim_raw_n": 33589,
+      "length_cap_count": 0,
+      "length_cap_rate": 0.0,
+      "trimmed_count": 0,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "lines": 896
+      }
+    },
+    "synthonly": {
+      "n_items": 896,
+      "trim_letter_cer": 0.150572,
+      "untrimmed_letter_cer": 0.236951,
+      "trim_diplomatic_raw_cer": 0.200244,
+      "untrimmed_diplomatic_raw_cer": 0.291911,
+      "trim_skel_cer": 0.155425,
+      "untrimmed_skel_cer": 0.248471,
+      "trim_letter_d": 4079,
+      "trim_letter_n": 27090,
+      "trim_raw_d": 6726,
+      "trim_raw_n": 33589,
+      "length_cap_count": 13,
+      "length_cap_rate": 0.014509,
+      "trimmed_count": 12,
+      "gpu_skus": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "missing_gpu_count": 0,
+      "single_gpu_sku_ok": true,
+      "native_parse_counts": {
+        "body_fallback": 5,
+        "lines": 882,
+        "lines_partial_unclosed": 8,
+        "unclosed_line": 1
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 27090.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.088077,
+      "point_cer_b": 0.09103,
+      "diff": -0.002953,
+      "boot_mean_diff": -0.002959,
+      "ci95": [
+        -0.005288,
+        -0.00071
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0094,
+      "frac_a_better": 0.9953,
+      "frac_b_better": 0.0045,
+      "frac_tie": 0.0002,
+      "n_books_a_better": 7,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.06516,
+          "cer_b": 0.074329,
+          "diff_a_minus_b": -0.009168
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.134771,
+          "cer_b": 0.136696,
+          "diff_a_minus_b": -0.001925
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.08083,
+          "cer_b": 0.084645,
+          "diff_a_minus_b": -0.003815
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.048922,
+          "cer_b": 0.046669,
+          "diff_a_minus_b": 0.002253
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.178207,
+          "cer_b": 0.181612,
+          "diff_a_minus_b": -0.003405
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.046434,
+          "cer_b": 0.050909,
+          "diff_a_minus_b": -0.004476
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.029735,
+          "cer_b": 0.032587,
+          "diff_a_minus_b": -0.002851
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.066763,
+          "cer_b": 0.065029,
+          "diff_a_minus_b": 0.001734
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.201995,
+          "cer_b": 0.20798,
+          "diff_a_minus_b": -0.005985
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.002163,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.003062,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.002795,
+        "Paris, BnF, Arsenal, 1046": -0.003628,
+        "Paris, BnF, NAL 775": -0.002904,
+        "Paris, BnF, Smith-Lesouëf 11": -0.002722,
+        "Paris, BnF, lat. 13388": -0.002963,
+        "Paris, BnF, lat. 15176": -0.003639,
+        "Paris, BnF, lat. 16085": -0.002711
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 3,
+      "holm_multiplier": 2,
+      "p_holm": 0.0188,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.025,
+      "ci_holm": [
+        -0.005602,
+        -0.000396
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 27090.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.150572,
+      "point_cer_b": 0.09103,
+      "diff": 0.059542,
+      "boot_mean_diff": 0.059543,
+      "ci95": [
+        0.026919,
+        0.114243
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 0,
+      "n_books_b_better": 9,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.10871,
+          "cer_b": 0.074329,
+          "diff_a_minus_b": 0.034381
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.189449,
+          "cer_b": 0.136696,
+          "diff_a_minus_b": 0.052753
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.113257,
+          "cer_b": 0.084645,
+          "diff_a_minus_b": 0.028612
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.069842,
+          "cer_b": 0.046669,
+          "diff_a_minus_b": 0.023173
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.217177,
+          "cer_b": 0.181612,
+          "diff_a_minus_b": 0.035566
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.060699,
+          "cer_b": 0.050909,
+          "diff_a_minus_b": 0.00979
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.080652,
+          "cer_b": 0.032587,
+          "diff_a_minus_b": 0.048065
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.298555,
+          "cer_b": 0.065029,
+          "diff_a_minus_b": 0.233526
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.269825,
+          "cer_b": 0.20798,
+          "diff_a_minus_b": 0.061845
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": 0.062739,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": 0.060262,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": 0.065208,
+        "Paris, BnF, Arsenal, 1046": 0.064254,
+        "Paris, BnF, NAL 775": 0.062134,
+        "Paris, BnF, Smith-Lesouëf 11": 0.067106,
+        "Paris, BnF, lat. 13388": 0.060686,
+        "Paris, BnF, lat. 15176": 0.034067,
+        "Paris, BnF, lat. 16085": 0.059358
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      },
+      "holm_rank": 1,
+      "holm_multiplier": 4,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.0125,
+      "ci_holm": [
+        0.024315,
+        0.132506
+      ],
+      "ci_holm_status": "tested_rejected"
+    },
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 27090.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.150572,
+      "point_cer_b": 0.144297,
+      "diff": 0.006275,
+      "boot_mean_diff": 0.006173,
+      "ci95": [
+        -0.022349,
+        0.052478
+      ],
+      "ci_excludes_zero": false,
+      "p_two_sided": 0.7734,
+      "frac_a_better": 0.3867,
+      "frac_b_better": 0.6133,
+      "frac_tie": 0.0,
+      "n_books_a_better": 7,
+      "n_books_b_better": 2,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.10871,
+          "cer_b": 0.127046,
+          "diff_a_minus_b": -0.018337
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.189449,
+          "cer_b": 0.19253,
+          "diff_a_minus_b": -0.00308
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.113257,
+          "cer_b": 0.140677,
+          "diff_a_minus_b": -0.02742
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.069842,
+          "cer_b": 0.07982,
+          "diff_a_minus_b": -0.009977
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.217177,
+          "cer_b": 0.256527,
+          "diff_a_minus_b": -0.039349
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.060699,
+          "cer_b": 0.069371,
+          "diff_a_minus_b": -0.008671
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.080652,
+          "cer_b": 0.064766,
+          "diff_a_minus_b": 0.015886
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.298555,
+          "cer_b": 0.144798,
+          "diff_a_minus_b": 0.153757
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.269825,
+          "cer_b": 0.297756,
+          "diff_a_minus_b": -0.02793
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": 0.009403,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": 0.007267,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": 0.012448,
+        "Paris, BnF, Arsenal, 1046": 0.008381,
+        "Paris, BnF, NAL 775": 0.011208,
+        "Paris, BnF, Smith-Lesouëf 11": 0.008548,
+        "Paris, BnF, lat. 13388": 0.005318,
+        "Paris, BnF, lat. 15176": -0.01532,
+        "Paris, BnF, lat. 16085": 0.009009
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+        ]
+      },
+      "holm_rank": 4,
+      "holm_multiplier": 1,
+      "p_holm": 0.7734,
+      "rejected_holm": false,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.05,
+      "ci_holm": [
+        -0.022349,
+        0.052478
+      ],
+      "ci_holm_status": "tested_not_rejected"
+    },
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 27090.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.09103,
+      "point_cer_b": 0.144297,
+      "diff": -0.053267,
+      "boot_mean_diff": -0.05337,
+      "ci95": [
+        -0.067657,
+        -0.039049
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 9,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3054.0,
+          "cer_a": 0.074329,
+          "cer_b": 0.127046,
+          "diff_a_minus_b": -0.052718
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 2597.0,
+          "cer_a": 0.136696,
+          "cer_b": 0.19253,
+          "diff_a_minus_b": -0.055834
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 4194.0,
+          "cer_a": 0.084645,
+          "cer_b": 0.140677,
+          "diff_a_minus_b": -0.056032
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3107.0,
+          "cer_a": 0.046669,
+          "cer_b": 0.07982,
+          "diff_a_minus_b": -0.033151
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 2643.0,
+          "cer_a": 0.181612,
+          "cer_b": 0.256527,
+          "diff_a_minus_b": -0.074915
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 3575.0,
+          "cer_a": 0.050909,
+          "cer_b": 0.069371,
+          "diff_a_minus_b": -0.018462
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 2455.0,
+          "cer_a": 0.032587,
+          "cer_b": 0.064766,
+          "diff_a_minus_b": -0.032179
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 3460.0,
+          "cer_a": 0.065029,
+          "cer_b": 0.144798,
+          "diff_a_minus_b": -0.079769
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2005.0,
+          "cer_a": 0.20798,
+          "cer_b": 0.297756,
+          "diff_a_minus_b": -0.089776
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.053337,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.052995,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.05276,
+        "Paris, BnF, Arsenal, 1046": -0.055873,
+        "Paris, BnF, NAL 775": -0.050926,
+        "Paris, BnF, Smith-Lesouëf 11": -0.058558,
+        "Paris, BnF, lat. 13388": -0.055368,
+        "Paris, BnF, lat. 15176": -0.049386,
+        "Paris, BnF, lat. 16085": -0.050349
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_letter",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB']"
+        ]
+      },
+      "holm_rank": 2,
+      "holm_multiplier": 3,
+      "p_holm": 0.0,
+      "rejected_holm": true,
+      "ci_holm_tested": true,
+      "ci_holm_alpha": 0.016667,
+      "ci_holm": [
+        -0.070547,
+        -0.035942
+      ],
+      "ci_holm_status": "tested_rejected"
+    }
+  ],
+  "comparisons_secondary_trim_diplomatic_raw": [
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 33589.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.140909,
+      "point_cer_b": 0.142189,
+      "diff": -0.00128,
+      "boot_mean_diff": -0.001297,
+      "ci95": [
+        -0.003855,
+        0.000984
+      ],
+      "ci_excludes_zero": false,
+      "p_two_sided": 0.3096,
+      "frac_a_better": 0.8452,
+      "frac_b_better": 0.1491,
+      "frac_tie": 0.0057,
+      "n_books_a_better": 4,
+      "n_books_b_better": 4,
+      "n_books_tie": 1,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.120476,
+          "cer_b": 0.128749,
+          "diff_a_minus_b": -0.008273
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.166875,
+          "cer_b": 0.166563,
+          "diff_a_minus_b": 0.000312
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.119814,
+          "cer_b": 0.120977,
+          "diff_a_minus_b": -0.001163
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.123714,
+          "cer_b": 0.121868,
+          "diff_a_minus_b": 0.001846
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.216431,
+          "cer_b": 0.216431,
+          "diff_a_minus_b": 0.0
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.098748,
+          "cer_b": 0.100834,
+          "diff_a_minus_b": -0.002086
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.112957,
+          "cer_b": 0.120266,
+          "diff_a_minus_b": -0.007309
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.122324,
+          "cer_b": 0.11856,
+          "diff_a_minus_b": 0.003764
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.240292,
+          "cer_b": 0.239523,
+          "diff_a_minus_b": 0.000769
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.00037,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.001448,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.001301,
+        "Paris, BnF, Arsenal, 1046": -0.001678,
+        "Paris, BnF, NAL 775": -0.001424,
+        "Paris, BnF, Smith-Lesouëf 11": -0.001161,
+        "Paris, BnF, lat. 13388": -0.000687,
+        "Paris, BnF, lat. 15176": -0.002011,
+        "Paris, BnF, lat. 16085": -0.001452
+      },
+      "bootstrap_B": 10000,
+      "A": "synth",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synth": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 33589.0,
+      "B": "real",
+      "seed": 20261201,
+      "point_cer_a": 0.200244,
+      "point_cer_b": 0.142189,
+      "diff": 0.058055,
+      "boot_mean_diff": 0.057962,
+      "ci95": [
+        0.022171,
+        0.113626
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 0.0,
+      "frac_b_better": 1.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 1,
+      "n_books_b_better": 8,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.157704,
+          "cer_b": 0.128749,
+          "diff_a_minus_b": 0.028956
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.230313,
+          "cer_b": 0.166563,
+          "diff_a_minus_b": 0.06375
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.164017,
+          "cer_b": 0.120977,
+          "diff_a_minus_b": 0.04304
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.136112,
+          "cer_b": 0.121868,
+          "diff_a_minus_b": 0.014244
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.25265,
+          "cer_b": 0.216431,
+          "diff_a_minus_b": 0.036219
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.095503,
+          "cer_b": 0.100834,
+          "diff_a_minus_b": -0.005331
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.15515,
+          "cer_b": 0.120266,
+          "diff_a_minus_b": 0.034884
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.354505,
+          "cer_b": 0.11856,
+          "diff_a_minus_b": 0.235944
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.297193,
+          "cer_b": 0.239523,
+          "diff_a_minus_b": 0.05767
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": 0.061842,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": 0.057455,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": 0.060779,
+        "Paris, BnF, Arsenal, 1046": 0.063628,
+        "Paris, BnF, NAL 775": 0.060511,
+        "Paris, BnF, Smith-Lesouëf 11": 0.067395,
+        "Paris, BnF, lat. 13388": 0.060336,
+        "Paris, BnF, lat. 15176": 0.032279,
+        "Paris, BnF, lat. 16085": 0.058087
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": true,
+        "require_single_sku": true,
+        "common_gpu_sku": "NVIDIA A100-SXM4-80GB",
+        "per_model_gpus": {
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": []
+      }
+    },
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 33589.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.200244,
+      "point_cer_b": 0.225133,
+      "diff": -0.024889,
+      "boot_mean_diff": -0.025025,
+      "ci95": [
+        -0.056216,
+        0.021035
+      ],
+      "ci_excludes_zero": false,
+      "p_two_sided": 0.243,
+      "frac_a_better": 0.8785,
+      "frac_b_better": 0.1215,
+      "frac_tie": 0.0,
+      "n_books_a_better": 8,
+      "n_books_b_better": 1,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.157704,
+          "cer_b": 0.218201,
+          "diff_a_minus_b": -0.060496
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.230313,
+          "cer_b": 0.265,
+          "diff_a_minus_b": -0.034688
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.164017,
+          "cer_b": 0.206669,
+          "diff_a_minus_b": -0.042652
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.136112,
+          "cer_b": 0.194144,
+          "diff_a_minus_b": -0.058032
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.25265,
+          "cer_b": 0.338928,
+          "diff_a_minus_b": -0.086278
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.095503,
+          "cer_b": 0.127955,
+          "diff_a_minus_b": -0.032452
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.15515,
+          "cer_b": 0.164452,
+          "diff_a_minus_b": -0.009302
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.354505,
+          "cer_b": 0.230769,
+          "diff_a_minus_b": 0.123736
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.297193,
+          "cer_b": 0.341792,
+          "diff_a_minus_b": -0.044598
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.020255,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.023857,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.021666,
+        "Paris, BnF, Arsenal, 1046": -0.020673,
+        "Paris, BnF, NAL 775": -0.017984,
+        "Paris, BnF, Smith-Lesouëf 11": -0.023775,
+        "Paris, BnF, lat. 13388": -0.026423,
+        "Paris, BnF, lat. 15176": -0.046424,
+        "Paris, BnF, lat. 16085": -0.023235
+      },
+      "bootstrap_B": 10000,
+      "A": "synthonly",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "synthonly": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+        ]
+      }
+    },
+    {
+      "n_items": 896,
+      "n_books": 9,
+      "denom_n": 33589.0,
+      "B": "base",
+      "seed": 20261201,
+      "point_cer_a": 0.142189,
+      "point_cer_b": 0.225133,
+      "diff": -0.082944,
+      "boot_mean_diff": -0.082988,
+      "ci95": [
+        -0.101254,
+        -0.062161
+      ],
+      "ci_excludes_zero": true,
+      "p_two_sided": 0.0,
+      "frac_a_better": 1.0,
+      "frac_b_better": 0.0,
+      "frac_tie": 0.0,
+      "n_books_a_better": 9,
+      "n_books_b_better": 0,
+      "n_books_tie": 0,
+      "per_book": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": {
+          "n_items": 100,
+          "denom_n": 3868.0,
+          "cer_a": 0.128749,
+          "cer_b": 0.218201,
+          "diff_a_minus_b": -0.089452
+        },
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": {
+          "n_items": 100,
+          "denom_n": 3200.0,
+          "cer_a": 0.166563,
+          "cer_b": 0.265,
+          "diff_a_minus_b": -0.098438
+        },
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": {
+          "n_items": 100,
+          "denom_n": 5158.0,
+          "cer_a": 0.120977,
+          "cer_b": 0.206669,
+          "diff_a_minus_b": -0.085692
+        },
+        "Paris, BnF, Arsenal, 1046": {
+          "n_items": 99,
+          "denom_n": 3791.0,
+          "cer_a": 0.121868,
+          "cer_b": 0.194144,
+          "diff_a_minus_b": -0.072276
+        },
+        "Paris, BnF, NAL 775": {
+          "n_items": 100,
+          "denom_n": 3396.0,
+          "cer_a": 0.216431,
+          "cer_b": 0.338928,
+          "diff_a_minus_b": -0.122497
+        },
+        "Paris, BnF, Smith-Lesouëf 11": {
+          "n_items": 100,
+          "denom_n": 4314.0,
+          "cer_a": 0.100834,
+          "cer_b": 0.127955,
+          "diff_a_minus_b": -0.027121
+        },
+        "Paris, BnF, lat. 13388": {
+          "n_items": 100,
+          "denom_n": 3010.0,
+          "cer_a": 0.120266,
+          "cer_b": 0.164452,
+          "diff_a_minus_b": -0.044186
+        },
+        "Paris, BnF, lat. 15176": {
+          "n_items": 100,
+          "denom_n": 4251.0,
+          "cer_a": 0.11856,
+          "cer_b": 0.230769,
+          "diff_a_minus_b": -0.112209
+        },
+        "Paris, BnF, lat. 16085": {
+          "n_items": 97,
+          "denom_n": 2601.0,
+          "cer_a": 0.239523,
+          "cer_b": 0.341792,
+          "diff_a_minus_b": -0.102268
+        }
+      },
+      "loo_gap": {
+        "Arras, Médiathèque de l'Abbaye Saint-Vaast - 315 (CGM 861)": -0.082097,
+        "Florence, Biblioteca Medicea Laurenziana, Laur. Plut. 33.31": -0.081312,
+        "Leipzig, Universitäts Bibliothek Leipzig, Ms 758": -0.082445,
+        "Paris, BnF, Arsenal, 1046": -0.084301,
+        "Paris, BnF, NAL 775": -0.078495,
+        "Paris, BnF, Smith-Lesouëf 11": -0.09117,
+        "Paris, BnF, lat. 13388": -0.086759,
+        "Paris, BnF, lat. 15176": -0.078703,
+        "Paris, BnF, lat. 16085": -0.081322
+      },
+      "bootstrap_B": 10000,
+      "A": "real",
+      "metric": "trim_raw",
+      "hardware_parity": {
+        "hardware_parity_ok": false,
+        "require_single_sku": true,
+        "common_gpu_sku": null,
+        "per_model_gpus": {
+          "base": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "real": [
+            "NVIDIA A100-SXM4-80GB"
+          ]
+        },
+        "per_model_stacks": {},
+        "issues": [
+          "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+          "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB']"
+        ]
+      }
+    }
+  ],
+  "B": 10000,
+  "seed": 20261201,
+  "bootstrap_unit": "book",
+  "p_rule": "inclusive_ties",
+  "holm_family_size": 4,
+  "hardware_parity": {
+    "hardware_parity_ok": false,
+    "require_single_sku": true,
+    "common_gpu_sku": null,
+    "per_model_gpus": {
+      "base": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "real": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synth": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "synthonly": [
+        "NVIDIA A100-SXM4-80GB"
+      ]
+    },
+    "per_model_stacks": {},
+    "issues": [
+      "model 'base' mixed multiple GPU SKUs within one run: ['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB']",
+      "compared models used different GPU SKUs (must pin ONE single GPU SKU): base=['NVIDIA A100 80GB PCIe', 'NVIDIA A100-SXM4-80GB'], real=['NVIDIA A100-SXM4-80GB'], synth=['NVIDIA A100-SXM4-80GB'], synthonly=['NVIDIA A100-SXM4-80GB']"
+    ]
+  },
+  "hardware_override": true
+}
