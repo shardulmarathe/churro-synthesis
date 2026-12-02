@@ -79,7 +79,7 @@ def measure(shelfmark, zones, n=120):
     xh, wid, chroma, ok = [], [], [], 0
     for l in src[:n]:
         e = PG.extract(l["img"])
-        if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]) or e["lost_faint"] > 0:
+        if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]) or e["lost_faint"] > 0 or e["lost_marks"] > 0:
             continue  # same rejections as page.build() prepare(), so usable_frac predicts real yield
         ok += 1
         c = np.where(e["core"].any(0))[0]
@@ -155,7 +155,7 @@ def usable(lines):
     out = []
     for l in lines:
         e = PG.extract(l["img"])
-        if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]) or e["lost_faint"] > 0:
+        if e is None or PG.extra_writing(e["core"], e["band"], e["xh"]) or e["lost_faint"] > 0 or e["lost_marks"] > 0:
             continue
         c = np.where(e["core"].any(0))[0]
         out.append([float(e["xh"]), int(c[-1] + 1 - c[0]), l["text"]])

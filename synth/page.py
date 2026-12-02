@@ -183,19 +183,64 @@ def extract(img):
     if n == 0 or core.sum() < 200:
         return None
     padg = cv2.dilate(pad.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
-    dropped = np.zeros_like(core)
-    dropped_boxes = []   # (y0, y1, x0, x1, area) of each neighbour-fragment removal, for lost_marks below
+
+    def band_of(m):
+        """(top, bottom) rows of the x-height band: the run around the densest row above 45% of its density."""
+        prof = np.convolve(m.sum(1).astype(float), np.ones(3) / 3, "same")
+        c = int(np.argmax(prof))
+        on = prof > 0.45 * prof.max()
+        t_, b_ = c, c
+        while t_ > 0 and on[t_ - 1]:
+            t_ -= 1
+        while b_ < h - 1 and on[b_ + 1]:
+            b_ += 1
+        return t_, b_
+
+    def mark_like(y0, y1, x0, x1, area, t_, b_, xh_, cols, writing_only):
+        """True for a component that may be a mark of THIS line: mark-sized, over its letters, near its band.
+
+        Window: within 1.5 x-heights above the x-band or 1.0 below it, columns within 0.5 x-height of
+        this line's own letters, area <= 1.5 x-height^2. Thin strips along the crop's outer row
+        (polygon-edge shadow) never count. writing_only=True also excludes specks (the lost_marks
+        metric); the keep rule passes False, so i-dots and small marks are kept too.
+        """
+        pad_x = int(round(0.5 * xh_))
+        over = cols[max(0, x0 - pad_x):x1 + pad_x].any()
+        near = (t_ - y1) <= 1.5 * xh_ and (y0 - (b_ + 1)) <= 1.0 * xh_
+        tiny = area < 0.05 * xh_ * xh_ or (y1 - y0) < 0.2 * xh_
+        edge_strip = (y0 == 0 or y1 == h) and (y1 - y0) < 0.35 * xh_
+        return area <= 1.5 * xh_ * xh_ and over and near and not edge_strip and not (writing_only and tiny)
+
+    frags = []
     for i, sl in enumerate(ndi.find_objects(lab), 1):
         comp = lab[sl] == i
         y0, y1 = sl[0].start, sl[0].stop
         cy = (np.nonzero(comp)[0].mean() + y0)
         touches = y0 == 0 or y1 == h or padg[sl][comp].any()
         if touches and (cy < 0.22 * h or cy > 0.78 * h):
-            core[sl][comp] = False
-            dropped[sl][comp] = True
-            dropped_boxes.append((y0, y1, sl[1].start, sl[1].stop, int(comp.sum()), y0 == 0 or y1 == h))
+            frags.append((sl, comp))
         elif comp.sum() < 6:
             core[sl][comp] = False  # specks: dust, not writing
+    # GOTCHA (fixes-1, Shardul's option c): a "neighbour fragment" that is mark-like is KEPT as ink.
+    # The rule above also removed this line's own abbreviation marks wherever a tight polygon hugs
+    # them (Sang. 863: macrons over moru, illa, neu, regu, 'qr' suspensions, about 59% of lines), so
+    # labels claimed marks the page did not show. Kept fragments of the neighbouring line show as
+    # clipped stroke tips, as in real CATMuS crops. Only larger edge-hugging pieces are removed.
+    letters = core.copy()
+    for sl, comp in frags:
+        letters[sl][comp] = False
+    t0, b0 = band_of(letters & strong) if (letters & strong).any() else band_of(core & strong)
+    xh0 = b0 + 1 - t0
+    cols0 = letters.any(0)
+    dropped = np.zeros_like(core)
+    dropped_boxes = []   # (y0, y1, x0, x1, area) of each neighbour-fragment removal, for lost_marks below
+    for sl, comp in frags:
+        y0, y1, x0, x1, area = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop, int(comp.sum())
+        if mark_like(y0, y1, x0, x1, area, t0, b0, xh0, cols0, writing_only=False):
+            continue
+        core[sl][comp] = False
+        dropped[sl][comp] = True
+        dropped_boxes.append((y0, y1, x0, x1, area))
     if dropped.any():
         # GOTCHA: removing a neighbour-line fragment's ink is not enough. Its shadow stayed in the
         # ratio and showed as a dark notch (under "Regnauit", 2026-12-01). Inpaint the ratio there
@@ -207,33 +252,13 @@ def extract(img):
     # GOTCHA: x-height and band come from STRONG ink only. The hysteresis core includes faint fringes
     # and inflated the measured x-height (Saint-Omer 37 -> 51 px), so most lines failed the size
     # check and pages came out nearly empty (label test, 2026-12-01).
-    prof = np.convolve((core & strong).sum(1).astype(float), np.ones(3) / 3, "same")
-    c = int(np.argmax(prof))
-    on = prof > 0.45 * prof.max()
-    t = c
-    while t > 0 and on[t - 1]:
-        t -= 1
-    b = c
-    while b < h - 1 and on[b + 1]:
-        b += 1
+    t, b = band_of(core & strong)
     xh = b + 1 - t
-    # Marks the neighbour-fragment rule may have taken from THIS line (fixes-1, lead decision 3):
-    # a removed component that is mark-sized, sits over or under this line's own kept letters, and
-    # lies within 1.5 x-heights above the x-band or 1.0 below it. Abbreviation strokes and tildes
-    # touch the tight DivaHisDB polygon top and were removed as "neighbour fragments" (Sang. 863
-    # 'quondã' lost its tilde). prepare() rejects such lines; the label is never trusted to match.
+    # lost_marks: removed components that still look like this line's marks against the FINAL band
+    # (writing-sized only). prepare() rejects a line with any, and the label test asserts none was
+    # placed. It is ~0 by construction; it guards against the final band moving away from t0/b0.
     kept_cols = core.any(0)
-    lost_marks = []
-    for y0, y1, x0, x1, area, at_row in dropped_boxes:
-        pad_x = int(round(0.5 * xh))
-        over_letters = kept_cols[max(0, x0 - pad_x):x1 + pad_x].any()
-        near = (t - y1) <= 1.5 * xh and (y0 - (b + 1)) <= 1.0 * xh
-        # not writing: specks and thin strips along the crop's outer row (polygon-edge shadow and
-        # the tips of the next line's strokes), the same floor extra_writing() uses
-        tiny = area < 0.05 * xh * xh or (y1 - y0) < 0.2 * xh
-        edge_strip = (y0 == 0 or y1 == h) and (y1 - y0) < 0.35 * xh
-        if area <= 1.5 * xh * xh and over_letters and near and not tiny and not edge_strip:
-            lost_marks.append((y0, y1, x0, x1, area, at_row))
+    lost_marks = [bx for bx in dropped_boxes if mark_like(*bx, t, b, xh, kept_cols, writing_only=True)]
     # transfer zone: ink plus ~0.6 x-height around it (where the measured shadow lives), feathered
     r = max(6, int(round(0.6 * xh)))
     zone = cv2.dilate(core.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
@@ -994,6 +1019,8 @@ def build(layout, seed):
                 # could claim it. Rejected outright. The probe still has false positives (ruling bits,
                 # stains), but losing a good line costs only volume, while keeping a bad one costs a wrong label.
                 cnt["lost_faint_ink"] += 1
+            elif e["lost_marks"] > 0:
+                cnt["lost_marks"] = cnt.get("lost_marks", 0) + 1   # a removed piece may be a mark the label needs
             else:
                 c = np.where(e["core"].any(0))[0]
                 pool.append({"l": l, "e": e, "w": int(c[-1] + 1 - c[0])})

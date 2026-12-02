@@ -6,6 +6,7 @@ directly. It builds one Saint-Omer page with synth.page.build() and verifies:
 - every line comes from a codex split.json marks train;
 - no line is used twice on the page;
 - every ink spot (a blemish) is at least 12 px from all placed ink, so no letter is touched;
+- no placed line had a mark-like piece removed by extract() (lost_marks == 0);
 - on block layouts: every region in the reading order exactly once, reading indices contiguous,
   note links point at real main lines, and no two region boxes overlap;
 - the PAGE XML export validates against schema/pagecontent_2019-07-15.xsd (when xmllint exists).
@@ -67,6 +68,8 @@ def check(layout, seed):
         f, row = l["line_id"].split("#")
         im = pq.read_table(ROOT / "data" / "raw" / "catmus_medieval" / f, columns=["im"]).column("im")[int(row)].as_py()
         e = PG.extract(cv2.imdecode(np.frombuffer(im["bytes"], np.uint8), cv2.IMREAD_COLOR))
+        # fixes-1: extract() must not have removed a mark-like piece of this line (the label may need it)
+        assert e["lost_marks"] == 0, f"line {l['line_id']} placed with {e['lost_marks']} removed mark-like piece(s)"
         px0, px1 = l.get("crop_px", [0, e["core"].shape[1]])
         e = PG.slice_scale(e, px0, px1, l.get("scale", 1.0))   # rebuild exactly what was placed (gloss is scaled)
         ys, xs = np.nonzero(e["core"])
