@@ -33,3 +33,7 @@ demo/out/
 # The paper itself is not part of the code release (its source lives in Overleaf)
 docs/report/report.*
 docs/report/figures/
+# Poster, slides and their figures are presentation material, not part of the code release
+docs/poster/
+docs/slides/
+docs/figures/

@@ -12,7 +12,6 @@ our 360 synthetic pages reaches **11.8%** letter CER, against 12.3% for real lin
 with synthetic pages keeps its layout output (margin notes) and reads the two fully transcribed test pages in
 near-perfect reading order (pairwise order accuracy 0.99+).
 
-- **Poster:** `docs/poster/poster.pdf` · **Slides:** `docs/slides/deck.pdf`
 - **Data and image credits:** [`DATA_NOTICE.md`](DATA_NOTICE.md)
 - **Results write-up:** [`docs/results/run2_summary.md`](docs/results/run2_summary.md) · **Next steps:** [`future.md`](future.md)
 
@@ -54,7 +53,7 @@ recorded, so those are not redistributed. Training and evaluating models (step 7
 ## How the pipeline works
 
 ```
-CATMuS Medieval ──► registry ──► book-level split ──► hand bank ──► layout ──► ink transfer ──► audit ──► training sets ──► LoRA train + eval (Modal GPU) ──► scoring ──► poster numbers
+CATMuS Medieval ──► registry ──► book-level split ──► hand bank ──► layout ──► ink transfer ──► audit ──► training sets ──► LoRA train + eval (Modal GPU) ──► scoring
  (real lines +       124 Latin     85 train /          8 main       1-col,      real ink on       label     real lines +       4 arms, epoch chosen           bootstrap CI,
   L2 labels)         codices       10 dev / 16 test    hands        2-col,      new parchment     check     synthetic pages    on dev, test on 18 books       Holm
                                                                     glossed
@@ -83,8 +82,7 @@ CATMuS Medieval ──► registry ──► book-level split ──► hand ban
    alpha 64, AdamW 2e-4, cosine, up to 3 epochs), picks each arm's epoch on 10 dev books, and generates test
    predictions. Arms: `base`, `real` (1,159 real lines), `synth` (real + 360 pages), `synthonly` (360 pages).
 9. **Scoring.** `train/score_run.py` runs `eval/` (micro trimmed letter CER, whole-book bootstrap B=10,000, Holm over
-   the planned pairs) on every test set, plus page-level layout counts. `docs/poster/make_numbers.py` turns the score
-   reports into the LaTeX macros the poster and deck print, so no result is typed by hand.
+   the planned pairs) on every test set, plus page-level layout counts, and writes the score reports every reported number comes from.
 
 ## Repository layout
 
@@ -98,7 +96,7 @@ CATMuS Medieval ──► registry ──► book-level split ──► hand ban
 | `eval/` | the scorer (`cli.py score` / `compare`, `metrics.py`); see `eval/README.md` |
 | `tests/` | `test_page_labels.py` (label contract on fresh pages), `check_batch_labels.py` (audit of generated batches) |
 | `demo/` | `run_demo.py` (the 5-minute demo above), `sample/` (bundled CATMuS lines + `NOTICE.md`), `make_sample.py` (rebuilds the sample from the full download) |
-| `docs/` | `report/` (`error_breakdown.py`, `reading_order.py`, `make_examples.py`: the analyses behind the paper's error breakdown, reading-order table and example figure), `results/` (write-ups), `poster/`, `slides/`, `figures/`, `CONTRACTS.md` (file formats) |
+| `docs/` | `report/` (`error_breakdown.py`, `reading_order.py`, `make_examples.py`: the analyses behind the paper's error breakdown, reading-order table and example figure), `results/` (write-ups), `CONTRACTS.md` (file formats) |
 
 Not in git (see `.gitignore`): `data/raw/` (downloads and derived crops, about 7 GB), `synth/out/` (generated pages),
 `.env` (Modal keys), model adapters.
@@ -175,15 +173,14 @@ COMMON="--tag run2 --epochs 3 --dev --eval tq_lines,tq_pages,catmus_test --synth
 - `--resume` finishes an arm's test from its saved adapter without retraining.
 - run2 cost about $25 in total across two keys (`train/COSTS.md`).
 
-**8. Score, then rebuild the poster numbers**
+**8. Score**
 ```bash
 ./.venv/bin/python -I train/score_run.py --tag run2 --arms base,real,synth,synthonly \
     --pairs synth:real,synthonly:real,synthonly:base,real:base --allow-hardware-mismatch
-./.venv/bin/python -I docs/poster/make_numbers.py                          # -> docs/poster/numbers.tex, perbook.dat
-cd docs/poster && lualatex poster.tex && lualatex poster.tex               # two passes (tikz remember picture)
-cd ../slides && lualatex deck.tex && lualatex deck.tex
+./.venv/bin/python -I docs/report/error_breakdown.py                       # error types (wrong / extra / missing)
+./.venv/bin/python -I docs/report/reading_order.py                         # reading order on the transcribed test pages
 ```
-The poster and deck use LuaLaTeX with macOS system fonts (Avenir Next, Charter); on another OS, change `\setmainfont`.
+Score reports land in `train/runs/run2/score/*.report.json`.
 
 ## Rules the code enforces
 

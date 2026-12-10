@@ -63,5 +63,5 @@ pages as often as base (4-5 of 8) while real loops on 1. Page CER was not scored
 - **synthonly** sees 8 scribes and no line crops, so its line-test numbers mix a domain gap (page vs line input)
   with the ink effect.
 - **Single seed.** No seed variance was measured; the run1-vs-run2 real comparison above is the only noise reference.
-- **Realism flaws** visible in `docs/figures/real_vs_synthetic.jpg`: grey bands behind synthetic lines and a cooler,
+- **Realism flaws** visible in the real-vs-synthetic comparison (Saint-Omer BM 716, paper Fig. 4): grey bands behind synthetic lines and a cooler,
   greyer paper tone than the source. Not fixed for run2.

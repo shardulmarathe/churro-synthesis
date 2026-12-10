@@ -1,7 +1,7 @@
 # This week (from Dec 2, 2026)
 
 Three pieces of work, in this order. Each one ends in something we can look at or measure. Results so far are in
-`docs/results/run2_summary.md`; the poster and deck are in `docs/poster/` and `docs/slides/`.
+`docs/results/run2_summary.md`.
 
 ## 1. Ring-gloss layout (commentary surrounding the main text)
 
