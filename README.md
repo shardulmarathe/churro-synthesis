@@ -12,7 +12,6 @@ our 360 synthetic pages reaches **11.8%** letter CER, against 12.3% for real lin
 with synthetic pages keeps its layout output (margin notes) and reads the two fully transcribed test pages in
 near-perfect reading order (pairwise order accuracy 0.99+).
 
-- **Paper:** [`docs/report/report.pdf`](docs/report/report.pdf) (source `docs/report/report.tex`)
 - **Poster:** `docs/poster/poster.pdf` · **Slides:** `docs/slides/deck.pdf`
 - **Data and image credits:** [`DATA_NOTICE.md`](DATA_NOTICE.md)
 - **Results write-up:** [`docs/results/run2_summary.md`](docs/results/run2_summary.md) · **Next steps:** [`future.md`](future.md)
@@ -99,7 +98,7 @@ CATMuS Medieval ──► registry ──► book-level split ──► hand ban
 | `eval/` | the scorer (`cli.py score` / `compare`, `metrics.py`); see `eval/README.md` |
 | `tests/` | `test_page_labels.py` (label contract on fresh pages), `check_batch_labels.py` (audit of generated batches) |
 | `demo/` | `run_demo.py` (the 5-minute demo above), `sample/` (bundled CATMuS lines + `NOTICE.md`), `make_sample.py` (rebuilds the sample from the full download) |
-| `docs/` | `report/` (final paper, plus `error_breakdown.py` and `reading_order.py`, which compute its Tables 3 and 6), `results/` (write-ups), `poster/`, `slides/`, `figures/`, `CONTRACTS.md` (file formats) |
+| `docs/` | `report/` (`error_breakdown.py`, `reading_order.py`, `make_examples.py`: the analyses behind the paper's error breakdown, reading-order table and example figure), `results/` (write-ups), `poster/`, `slides/`, `figures/`, `CONTRACTS.md` (file formats) |
 
 Not in git (see `.gitignore`): `data/raw/` (downloads and derived crops, about 7 GB), `synth/out/` (generated pages),
 `.env` (Modal keys), model adapters.
