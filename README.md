@@ -12,6 +12,7 @@ our 360 synthetic pages reaches **11.8%** letter CER, against 12.3% for real lin
 with synthetic pages keeps its layout output (margin notes) and reads the two fully transcribed test pages in
 near-perfect reading order (pairwise order accuracy 0.99+).
 
+- **Paper:** submitted separately (CS 224V final report); every number in it comes from the score reports in this repo.
 - **Data and image credits:** [`DATA_NOTICE.md`](DATA_NOTICE.md)
 - **Results write-up:** [`docs/results/run2_summary.md`](docs/results/run2_summary.md) · **Next steps:** [`future.md`](future.md)
 
@@ -47,8 +48,8 @@ All checks passed.
 ```
 
 Options: `--kind one_col` for a single-column page, `--seed N` for a different page, `--skip-page` for results only.
-The demo page has no scan-dirt texture: the full pipeline borrows it from library scans whose licence is not
-recorded, so those are not redistributed. Training and evaluating models (step 7 below) needs a GPU.
+The demo page has no scan-dirt texture: the full pipeline borrows it from Saint-Omer library scans, which are not
+redistributed here. Training and evaluating models (step 7 below) needs a GPU.
 
 ## How the pipeline works
 
@@ -103,7 +104,7 @@ Not in git (see `.gitignore`): `data/raw/` (downloads and derived crops, about 7
 
 ## Running it yourself
 
-**Requirements:** Python 3.13, about 10 GB of disk, and a [Modal](https://modal.com) account for steps 7-8 (GPU).
+**Requirements:** Python 3.13, about 10 GB of disk, and a [Modal](https://modal.com) account for step 7 (GPU).
 Everything else runs on a laptop CPU.
 
 ```bash
@@ -185,7 +186,8 @@ Score reports land in `train/runs/run2/score/*.report.json`.
 ## Rules the code enforces
 
 - A label is the exact CATMuS transcription, never a model reading and never edited.
-- Ink comes only from train books; the 22 locked OCR-JIT CATMuS test books are never ink.
+- Ink comes only from train books; the 22 CATMuS books held out as test sets in our earlier OCR experiments ("OCR-JIT",
+  `registry/inputs/locked_ocrjit_catmus_test.txt`) are never ink.
 - Main-text and gloss lines are never squeezed, warped or joined; cuts happen only at verified spaces (margin notes).
 - One codex per role on a page.
 - Test sets are frozen before scoring; epochs are chosen on dev, never on test. Plans and amendments are written into
@@ -197,4 +199,6 @@ Score reports land in `train/runs/run2/score/*.report.json`.
 - Full-page reading still loops on some real pages (`docs/results/run2_summary.md`, `future.md` item 2).
 - The base arm finished its last 1,050 test items on an A100 PCIe instead of SXM4, so comparisons with base are
   scored with `--allow-hardware-mismatch` (recorded in each report).
-- The licence of the Saint-Omer IIIF scans used for texture calibration is not recorded.
+- The Saint-Omer IIIF scans used for paper-colour and texture calibration are not redistributed. The library allows
+  free non-commercial reuse with a source credit; to rebuild the full pipeline, fetch them from its IIIF manifest
+  (listed in `synth/layouts/saintomer_two_col.json`).

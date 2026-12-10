@@ -66,7 +66,8 @@ tr.book td{{padding-top:9px;font-style:italic;font-size:13px;border-bottom:1px s
     ys, xs = np.where(img.min(axis=2) < 245)
     pad = 12
     img = img[max(ys.min() - pad, 0):ys.max() + pad, max(xs.min() - pad, 0):xs.max() + pad]
-    cv2.imwrite(str(OUT), img)
+    OUT.parent.mkdir(parents=True, exist_ok=True)  # figures/ is not tracked (the paper lives in Overleaf)
+    assert cv2.imwrite(str(OUT), img), f"could not write {OUT}"
     print(f"wrote {OUT.relative_to(ROOT)} {img.shape[1]}x{img.shape[0]}")
 
 
