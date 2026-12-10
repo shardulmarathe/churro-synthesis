@@ -60,6 +60,4 @@ $25 cap per key (see `train/COSTS.md`). A run3 with two seeds will not fit on FR
 
 ## Housekeeping
 
-- `synth/page.py` lines 22-24 still say "no cut is ever made", but margin notes are cut at verified spaces
-  (143 of 1,000 note lines in run2). Fix the comment.
 - Old `main` and every former branch are kept as `archive/*` tags (`git tag -l 'archive/*'`).

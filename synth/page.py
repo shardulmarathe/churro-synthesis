@@ -20,8 +20,9 @@ How it differs from synth/legacy/gen.py. These are the fixes from Shardul's blin
 GOTCHA, the locked rules this file must keep:
 - a label is the exact source text;
 - lines are placed whole and never stretched, squeezed or joined;
-- a line that does not fit is skipped. Cutting at verified spaces is not wired in yet, so no cut
-  is ever made;
+- a main or gloss line that does not fit is skipped. Only margin-note blocks (cut=True) may cut a
+  line, and only at a verified space (legacy cutter), keeping the exact label substring for each
+  piece (143 of 1,000 note lines in run2);
 - a line whose crop holds writing not in its label is rejected;
 - ink comes only from books split.json marks "train".
 Breaking any of these makes the labels wrong while the page still looks fine.

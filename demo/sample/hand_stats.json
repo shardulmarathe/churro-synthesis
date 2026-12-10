@@ -1,0 +1,36 @@
+{
+ "Paris, BnF, lat. 17226": {
+  "shelfmark": "Paris, BnF, lat. 17226",
+  "main_lines": 446,
+  "usable_frac": 0.7,
+  "xh": 45.0,
+  "width_p": [
+   650.8,
+   681.0,
+   711.4,
+   741.4
+  ],
+  "paper_chroma": 33.0,
+  "grain_patches": 282,
+  "running_title": 0,
+  "numbering": 0,
+  "margin_notes": 139
+ },
+ "St. Gallen, Stiftsbibliothek, Cod. Sang. 863": {
+  "shelfmark": "St. Gallen, Stiftsbibliothek, Cod. Sang. 863",
+  "main_lines": 249,
+  "usable_frac": 0.85,
+  "xh": 42.0,
+  "width_p": [
+   472.80000000000007,
+   1738.0,
+   1915.8,
+   2060.65
+  ],
+  "paper_chroma": 28.0,
+  "grain_patches": 11,
+  "running_title": 0,
+  "numbering": 5,
+  "margin_notes": 206
+ }
+}

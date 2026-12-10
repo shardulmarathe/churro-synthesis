@@ -8,9 +8,48 @@ transcription?
 
 **Answer (run2, 2026-12-02):** yes. On 1,882 real test lines from 18 manuscripts, LoRA fine-tuning on real lines plus
 our 360 synthetic pages reaches **11.8%** letter CER, against 12.3% for real lines alone and 21.1% for base CHURRO
-(-0.55 points, 95% CI [-0.90, -0.29], Holm p<0.001, better on 16 of 18 books). Full results, caveats and the page-level
-checks: [`docs/results/run2_summary.md`](docs/results/run2_summary.md). Poster: `docs/poster/poster.pdf`. Deck:
-`docs/slides/deck.pdf`. Plan for this week: [`future.md`](future.md).
+(-0.55 points, 95% CI [-0.90, -0.29], Holm p<0.001, better on 16 of 18 books). On real full pages, the model trained
+with synthetic pages keeps its layout output (margin notes) and reads the two fully transcribed test pages in
+near-perfect reading order (pairwise order accuracy 0.99+).
+
+- **Paper:** [`docs/report/report.pdf`](docs/report/report.pdf) (source `docs/report/report.tex`)
+- **Poster:** `docs/poster/poster.pdf` · **Slides:** `docs/slides/deck.pdf`
+- **Results write-up:** [`docs/results/run2_summary.md`](docs/results/run2_summary.md) · **Next steps:** [`future.md`](future.md)
+
+## Demo in 5 minutes (laptop CPU, no GPU, no big download)
+
+```bash
+git clone <this repo> && cd churro-synthesis-review
+uv venv .venv --python 3.13
+uv pip install --python .venv/bin/python numpy==2.5.5 scipy==1.18.1 pyarrow==26.0.1 opencv-python-headless==5.1.0.95
+./.venv/bin/python -I demo/run_demo.py
+```
+
+This runs the project end to end on a bundled sample of real scribal ink (`demo/sample/`, 240 CATMuS lines from
+two training manuscripts, CC-BY 4.0) in about 30 seconds:
+
+1. **Builds a synthetic page** from the real ink of BnF lat. 17226 (main text) and Cod. Sang. 863 (margin notes),
+   with the same generator as the paper's 360 pages. It writes `demo/out/pages/demo_two_col_s2.png` (open this to
+   see the page), its answer key `.json` (every line's exact label, box, role and reading index), PAGE XML `.xml`
+   and the exact layout `.layout.json`.
+2. **Audits the page's labels** against the source CATMuS rows (byte-identical labels, train-only ink, no line
+   placed twice, no overlapping regions). Expected: `1 pages, 40 lines, 0 failures`.
+3. **Reproduces the paper's main results** by re-scoring the committed model outputs in `train/runs/run2/score/`
+   with the book-level bootstrap, and checks every number against the committed score report:
+
+```
+  model              letter CER  diplomatic CER
+  Base CHURRO-3B          21.1%           29.6%  matches report
+  Real                    12.3%           17.3%  matches report
+  Real + Synthetic        11.8%           16.9%  matches report
+  Synthetic Only          18.0%           23.0%  matches report
+  Real + Synthetic vs Real: -0.55 points, 95% CI [-0.90, -0.29], better on 16 of 18 books
+All checks passed.
+```
+
+Options: `--kind one_col` for a single-column page, `--seed N` for a different page, `--skip-page` for results only.
+The demo page has no scan-dirt texture: the full pipeline borrows it from library scans whose licence is not
+recorded, so those are not redistributed. Training and evaluating models (step 7 below) needs a GPU.
 
 ## How the pipeline works
 
@@ -58,7 +97,8 @@ CATMuS Medieval ──► registry ──► book-level split ──► hand ban
 | `train/` | `build_train_sets.py`, `format.py`, `train_eval_modal.py`, `score_run.py`, `modal_keys.py`, `PLAN.md` (pre-registered plans and amendments), `COSTS.md`, `sets/` (training manifests), `runs/` (predictions, logs, score reports) |
 | `eval/` | the scorer (`cli.py score` / `compare`, `metrics.py`); see `eval/README.md` |
 | `tests/` | `test_page_labels.py` (label contract on fresh pages), `check_batch_labels.py` (audit of generated batches) |
-| `docs/` | `results/` (write-ups), `poster/`, `slides/`, `figures/`, `CONTRACTS.md` (file formats) |
+| `demo/` | `run_demo.py` (the 5-minute demo above), `sample/` (bundled CATMuS lines + `NOTICE.md`), `make_sample.py` (rebuilds the sample from the full download) |
+| `docs/` | `report/` (final paper, plus `error_breakdown.py` and `reading_order.py`, which compute its Tables 3 and 6), `results/` (write-ups), `poster/`, `slides/`, `figures/`, `CONTRACTS.md` (file formats) |
 
 Not in git (see `.gitignore`): `data/raw/` (downloads and derived crops, about 7 GB), `synth/out/` (generated pages),
 `.env` (Modal keys), model adapters.
@@ -158,7 +198,6 @@ The poster and deck use LuaLaTeX with macOS system fonts (Avenir Next, Charter);
 
 - One training seed per arm; seed variance is not measured yet (`future.md`, item 3).
 - Full-page reading still loops on some real pages (`docs/results/run2_summary.md`, `future.md` item 2).
-- `synth/page.py` lines 22-24 say "no cut is ever made"; margin notes are in fact cut at verified spaces.
 - The base arm finished its last 1,050 test items on an A100 PCIe instead of SXM4, so comparisons with base are
   scored with `--allow-hardware-mismatch` (recorded in each report).
 - The licence of the Saint-Omer IIIF scans used for texture calibration is not recorded.

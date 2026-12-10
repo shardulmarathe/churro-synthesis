@@ -1,0 +1,84 @@
+{
+ "VadSlg Ms.312/010|base": {
+  "ref_lines": 63,
+  "matched": 41,
+  "matched_by_block": {
+   "MainZone": 25,
+   "MarginTextZone": 16
+  },
+  "order_acc": 0.5109756097560976,
+  "within_block_acc": 0.9976190476190476,
+  "extra_block_switches": 0
+ },
+ "VadSlg Ms.312/010|real": {
+  "ref_lines": 63,
+  "matched": 13,
+  "matched_by_block": {
+   "MainZone": 12,
+   "MarginTextZone": 1
+  },
+  "order_acc": 0.7051282051282052,
+  "within_block_acc": 0.8333333333333334,
+  "extra_block_switches": 0
+ },
+ "VadSlg Ms.312/010|synth": {
+  "ref_lines": 63,
+  "matched": 56,
+  "matched_by_block": {
+   "MainZone": 26,
+   "MarginTextZone": 30
+  },
+  "order_acc": 0.9896103896103896,
+  "within_block_acc": 0.9986842105263158,
+  "extra_block_switches": 2
+ },
+ "VadSlg Ms.312/010|synthonly": {
+  "ref_lines": 63,
+  "matched": 55,
+  "matched_by_block": {
+   "MainZone": 25,
+   "MarginTextZone": 30
+  },
+  "order_acc": 0.9528619528619529,
+  "within_block_acc": 0.9700680272108844,
+  "extra_block_switches": 6
+ },
+ "bnf_ms_lat_11560/14|base": {
+  "ref_lines": 117,
+  "matched": 89,
+  "matched_by_block": {
+   "MainZone": 89
+  },
+  "order_acc": 0.9716547497446374,
+  "within_block_acc": 0.9716547497446374,
+  "extra_block_switches": 0
+ },
+ "bnf_ms_lat_11560/14|real": {
+  "ref_lines": 117,
+  "matched": 0,
+  "matched_by_block": {},
+  "order_acc": null,
+  "within_block_acc": null,
+  "extra_block_switches": null
+ },
+ "bnf_ms_lat_11560/14|synth": {
+  "ref_lines": 117,
+  "matched": 95,
+  "matched_by_block": {
+   "MainZone": 95
+  },
+  "order_acc": 0.9950727883538634,
+  "within_block_acc": 0.9950727883538634,
+  "extra_block_switches": 0
+ },
+ "bnf_ms_lat_11560/14|synthonly": {
+  "ref_lines": 117,
+  "matched": 93,
+  "matched_by_block": {
+   "MainZone": 93
+  },
+  "order_acc": 0.9953249181860683,
+  "within_block_acc": 0.9953249181860683,
+  "extra_block_switches": 0
+ }
+}

@@ -11,8 +11,10 @@ CATMuS-convention transcriptions. None of these books is in CATMuS/medieval or C
 Exclusions follow the hard rules: no Vatican books (Vat. lat. 3083, Pal. lat. 1580), and not
 Plut. 78.16, which was already scored in the Nov 30 fresh test.
 
-GOTCHA: ALTO here has no ReadingOrder element. Reading order is NOT ground truth, only the order
-of elements in the file. Never report a reading-order score on this set.
+GOTCHA: ALTO here has no ReadingOrder element, so the order of elements in the file is NOT ground
+truth; never score reading order against file order. docs/report/reading_order.py scores it
+against a stated GEOMETRIC convention (the one our synthetic pages use) on the two fully
+transcribed pages only, and every report of that number must name the convention.
 """
 
 import json
