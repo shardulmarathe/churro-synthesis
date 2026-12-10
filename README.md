@@ -14,12 +14,13 @@ near-perfect reading order (pairwise order accuracy 0.99+).
 
 - **Paper:** [`docs/report/report.pdf`](docs/report/report.pdf) (source `docs/report/report.tex`)
 - **Poster:** `docs/poster/poster.pdf` · **Slides:** `docs/slides/deck.pdf`
+- **Data and image credits:** [`DATA_NOTICE.md`](DATA_NOTICE.md)
 - **Results write-up:** [`docs/results/run2_summary.md`](docs/results/run2_summary.md) · **Next steps:** [`future.md`](future.md)
 
 ## Demo in 5 minutes (laptop CPU, no GPU, no big download)
 
 ```bash
-git clone <this repo> && cd churro-synthesis-review
+git clone https://github.com/shardulmarathe/churro-synthesis.git && cd churro-synthesis
 uv venv .venv --python 3.13
 uv pip install --python .venv/bin/python numpy==2.5.5 scipy==1.18.1 pyarrow==26.0.1 opencv-python-headless==5.1.0.95
 ./.venv/bin/python -I demo/run_demo.py
